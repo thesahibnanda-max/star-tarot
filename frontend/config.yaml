@@ -1,0 +1,11 @@
+listen_addr: 0.0.0.0:${PORT}
+trusted_ip_headers:
+  - CF-Connecting-IP
+  - True-Client-IP
+  - X-Forwarded-For
+proxy_timeout: 25s
+rate_limits:
+  cache_size: 100000
+  ttl: 10m
+  rules:
+    requests: { requests: 600, per: 1m, burst: 200 }

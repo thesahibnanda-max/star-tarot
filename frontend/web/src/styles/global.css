@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "@fontsource-variable/cormorant-garamond/wght.css";
+@import "@fontsource-variable/manrope/wght.css";
+
+@theme {
+  --color-night: #141b3a;
+  --color-night-deep: #0b1029;
+  --color-night-soft: #222a52;
+  --color-gold: #d9b25f;
+  --color-gold-light: #ecd393;
+  --color-gold-deep: #7a5c14;
+  --color-cream: #f7efe4;
+  --color-cream-deep: #efe2cf;
+  --color-blush: #e8b9b5;
+  --color-blush-soft: #f4dcd8;
+  --color-ink: #2b2540;
+  --color-muted: #5f5873;
+
+  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(43 37 64 / 0.06), 0 12px 32px -12px rgb(43 37 64 / 0.18);
+  --shadow-glow: 0 0 0 1px rgb(217 178 95 / 0.35), 0 18px 40px -16px rgb(217 178 95 / 0.45);
+
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--tilt, 0deg));
+    }
+    50% {
+      transform: translateY(-10px) rotate(var(--tilt, 0deg));
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-blush);
+    color: var(--color-night);
+  }
+}
+
+@layer components {
+  .btn-gold {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gold px-7 font-semibold text-night shadow-glow transition duration-200 hover:bg-gold-light active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-gold/50 px-6 font-semibold text-cream transition duration-200 hover:border-gold hover:bg-white/5;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.25em] text-gold-deep uppercase;
+  }
+
+  .section-title {
+    @apply mt-3 text-4xl leading-tight font-semibold text-night sm:text-5xl;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  .field-input {
+    @apply block w-full rounded-2xl border border-ink/15 bg-white px-4 py-3 text-base text-ink shadow-sm transition placeholder:text-muted/60 focus:border-gold focus:ring-4 focus:ring-gold/20 focus:outline-none aria-invalid:border-red-700 aria-invalid:ring-red-700/15;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm font-medium text-red-800;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .booking-sheet {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 2rem 2rem 0 0;
+    background: var(--color-cream);
+    padding: 0;
+    color: var(--color-ink);
+    box-shadow: 0 -20px 60px -20px rgb(11 16 41 / 0.6);
+    transition:
+      translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+    translate: 0 100%;
+  }
+
+  .booking-sheet[open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .booking-sheet[open] {
+      translate: 0 100%;
+    }
+  }
+
+  .booking-sheet::backdrop {
+    background: rgb(11 16 41 / 0.7);
+    backdrop-filter: blur(4px);
+  }
+
+  @media (min-width: 640px) {
+    .booking-sheet {
+      margin: auto;
+      max-width: 42rem;
+      max-height: 90svh;
+      border-radius: 2rem;
+    }
+  }
+}

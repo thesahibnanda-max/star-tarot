@@ -1,0 +1,25 @@
+---
+import { site } from "../lib/site";
+import SectionHeading from "./SectionHeading.astro";
+---
+
+<section id="how" class="bg-blush-soft px-5 py-20 sm:px-8 sm:py-28" aria-labelledby="how-title">
+  <SectionHeading eyebrow="How it works" title="Three simple steps" id="how-title" intro={`No apps, no accounts. We reply ${site.reply_time_promise}.`} />
+  <ol class="relative mx-auto mt-12 grid max-w-md gap-8 md:mt-14 md:max-w-5xl md:grid-cols-3 md:gap-6">
+    <li class="pointer-events-none absolute top-8 bottom-8 left-8 border-l border-dashed border-gold-deep/40 md:hidden" aria-hidden="true"></li>
+    <li class="pointer-events-none absolute top-8 right-[16%] left-[16%] hidden border-t border-dashed border-gold-deep/40 md:block" aria-hidden="true"></li>
+    {
+      site.steps.map((step, index) => (
+        <li class="relative flex items-start gap-5 md:block md:text-center">
+          <span class="relative grid size-16 shrink-0 place-items-center rounded-full bg-night font-display text-3xl font-semibold text-gold shadow-glow md:mx-auto">
+            {index + 1}
+          </span>
+          <div class="pt-2 md:pt-0">
+            <h3 class="text-2xl font-semibold text-night md:mt-5">{step.title}</h3>
+            <p class="mt-1 leading-relaxed text-muted md:mx-auto md:mt-2 md:max-w-xs">{step.text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>

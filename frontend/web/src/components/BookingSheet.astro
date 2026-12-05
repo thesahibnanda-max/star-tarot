@@ -1,0 +1,30 @@
+---
+import { formatPrice, lowestPrice } from "../lib/site";
+import Icon from "./Icon.astro";
+---
+
+<div class="pointer-events-none fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-300 data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0" data-sticky-bar data-visible="false">
+  <div class="bg-gradient-to-t from-night/95 via-night/80 to-transparent px-4 pt-6 pb-[max(0.85rem,env(safe-area-inset-bottom))]">
+    <button type="button" class="btn-gold mx-auto flex w-full max-w-md text-base" data-open-sheet aria-haspopup="dialog" tabindex="-1">
+      Book your reading <span aria-hidden="true">✦</span>
+      <span class="font-normal opacity-80">from {formatPrice(lowestPrice)}</span>
+    </button>
+  </div>
+</div>
+
+<dialog class="booking-sheet" aria-labelledby="sheet-title" data-sheet>
+  <div class="sticky top-0 z-10 flex items-center justify-between border-b border-ink/10 bg-cream/95 px-5 py-3 backdrop-blur">
+    <span class="absolute top-1.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-ink/20 sm:hidden" aria-hidden="true"></span>
+    <h2 id="sheet-title" class="text-2xl font-semibold text-night">Book your reading</h2>
+    <button type="button" class="grid size-11 place-items-center rounded-full text-night transition hover:bg-night/5" data-close-sheet aria-label="Close booking form">
+      <Icon name="close" class="size-6" />
+    </button>
+  </div>
+  <div class="px-3 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-5" data-sheet-slot></div>
+</dialog>
+
+<script>
+  import { initBookingSheet } from "../scripts/sheet";
+
+  initBookingSheet();
+</script>

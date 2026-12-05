@@ -1,0 +1,89 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage, Picture } from "astro:assets";
+import { site } from "../lib/site";
+import Icon from "./Icon.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+const modules = import.meta.glob<{ default: ImageMetadata }>("../generated/testimonials/*", { eager: true });
+const byFile = new Map(Object.entries(modules).map(([path, module]) => [path.split("/").pop() ?? path, module.default]));
+
+const slides = await Promise.all(
+  site.testimonials.map(async (testimonial, index) => {
+    const image = byFile.get(testimonial.file);
+    if (!image) throw new Error(`testimonial image ${testimonial.file} was not exported`);
+    const zoom = await getImage({ src: image, format: "webp", width: Math.min(image.width, 1600), quality: 82 });
+    return { ...testimonial, index, image, zoom };
+  }),
+);
+---
+
+<section id="reviews" class="overflow-hidden bg-cream-deep px-5 py-20 sm:px-8 sm:py-28" aria-labelledby="reviews-title">
+  <SectionHeading eyebrow="Real reviews" title="What clients say after their voice note" id="reviews-title" intro="Unedited messages from real clients. Tap any image to zoom in." />
+
+  <div class="mx-auto mt-12 max-w-6xl" data-carousel>
+    <ul
+      class="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-4 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
+      data-track
+      aria-label="Client testimonials"
+      tabindex="0"
+    >
+      {
+        slides.map((slide) => (
+          <li class="w-[86%] shrink-0 snap-center sm:w-[60%] lg:w-[calc((100%-2rem)/3)]" data-slide aria-label={`Testimonial ${slide.index + 1} of ${slides.length}`}>
+            <figure class="overflow-hidden rounded-3xl bg-white p-2 shadow-card ring-1 ring-ink/5">
+              <button
+                type="button"
+                class="group relative block w-full cursor-zoom-in overflow-hidden rounded-[1.25rem]"
+                data-zoom
+                data-index={slide.index}
+                data-src={slide.zoom.src}
+                data-width={slide.zoom.attributes.width ?? slide.image.width}
+                data-height={slide.zoom.attributes.height ?? slide.image.height}
+                aria-label={`Open testimonial ${slide.index + 1} full screen`}
+              >
+                <Picture
+                  src={slide.image}
+                  alt={slide.alt}
+                  formats={["avif", "webp"]}
+                  fallbackFormat="webp"
+                  widths={[360, 540, 720, 960]}
+                  sizes="(min-width: 1024px) 360px, (min-width: 640px) 60vw, 86vw"
+                  quality={72}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-square h-auto w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                />
+                <span class="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-night/80 text-gold opacity-90 backdrop-blur transition group-hover:opacity-100">
+                  <Icon name="zoom" class="size-5" />
+                </span>
+              </button>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-6 flex items-center justify-center gap-4" data-controls>
+      <button type="button" class="grid size-11 place-items-center rounded-full bg-white text-night shadow-card ring-1 ring-ink/10 transition hover:bg-night hover:text-gold disabled:opacity-40" data-prev aria-label="Previous testimonial">
+        <Icon name="arrowLeft" class="size-5" />
+      </button>
+      <div class="flex gap-2">
+        {
+          slides.map((slide) => (
+            <button type="button" class="h-2.5 w-2.5 rounded-full bg-night/25 transition-all aria-[current=true]:w-7 aria-[current=true]:bg-gold-deep" data-dot={slide.index} aria-label={`Show testimonial ${slide.index + 1}`} aria-current={slide.index === 0 ? "true" : "false"} />
+          ))
+        }
+      </div>
+      <button type="button" class="grid size-11 place-items-center rounded-full bg-white text-night shadow-card ring-1 ring-ink/10 transition hover:bg-night hover:text-gold disabled:opacity-40" data-next aria-label="Next testimonial">
+        <Icon name="arrowRight" class="size-5" />
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCarousels } from "../scripts/carousel";
+
+  initCarousels();
+</script>

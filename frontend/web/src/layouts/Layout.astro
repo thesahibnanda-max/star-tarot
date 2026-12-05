@@ -1,0 +1,71 @@
+---
+import displayFont from "@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url";
+import bodyFont from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
+import { lowestPrice, site } from "../lib/site";
+import "../styles/global.css";
+
+type Props = { title?: string; description?: string; path?: string; noindex?: boolean };
+
+const { title = site.seo.title, description = site.seo.description, path = "/", noindex = false } = Astro.props;
+
+const siteURL = site.seo.site_url.replace(/\/$/, "");
+const canonical = siteURL ? `${siteURL}${path}` : "";
+const ogImage = site.seo.og_image;
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: site.brand_name,
+  description,
+  ...(siteURL ? { url: siteURL } : {}),
+  priceRange: `${site.currency_symbol}${lowestPrice}+`,
+  areaServed: "IN",
+  availableLanguage: site.languages.filter((language) => language.id !== "mix").map((language) => language.label),
+  makesOffer: site.packages.map((pkg) => ({
+    "@type": "Offer",
+    name: pkg.label,
+    price: pkg.price,
+    priceCurrency: "INR",
+  })),
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#141b3a" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.brand_name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <script type="application/ld+json" set:html={structuredData} />
+    {site.meta_pixel_id && <meta name="star-tarot:pixel" content={site.meta_pixel_id} />}
+  </head>
+  <body class="min-h-svh">
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-full bg-gold px-5 py-3 font-semibold text-night focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >Skip to content</a
+    >
+    <slot />
+    {
+      site.meta_pixel_id && (
+        <script>
+          import "../scripts/pixel";
+        </script>
+      )
+    }
+  </body>
+</html>

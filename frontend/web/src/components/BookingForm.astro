@@ -1,0 +1,174 @@
+---
+import { contactLinks, formatPrice, site } from "../lib/site";
+import Icon from "./Icon.astro";
+import QuestionField from "./QuestionField.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+const defaultPackage = site.packages.find((pkg) => pkg.highlight) ?? site.packages[0];
+const { limits } = site;
+const links = contactLinks(site.contact);
+const config = JSON.stringify({
+  packages: site.packages.map(({ id, label, questions, price }) => ({ id, label, questions, price })),
+  readingTypes: site.reading_types.map((option) => option.id),
+  languages: site.languages.map((option) => option.id),
+  limits,
+  contactEmail: site.contact.email,
+});
+---
+
+<section id="book" class="relative px-5 py-20 sm:px-8 sm:py-28" aria-labelledby="book-title" data-book-section>
+  <SectionHeading eyebrow="Book your reading" title="Ask what is on your heart" id="book-title" intro={`Send your questions now. We reply ${site.reply_time_promise} with simple payment details.`} />
+
+  <div class="mx-auto mt-12 max-w-2xl" data-booking-home>
+    <div class="rounded-[2rem] bg-white p-5 shadow-card ring-1 ring-ink/5 sm:p-9" data-booking-card>
+      <form id="booking-form" novalidate data-config={config} data-booking-form>
+        <fieldset>
+          <legend class="text-lg font-semibold text-night">1. Choose your reading</legend>
+          <div class="mt-3 grid grid-cols-2 gap-3" role="radiogroup" aria-describedby="package_id-error">
+            {
+              site.packages.map((pkg) => (
+                <label class="relative cursor-pointer rounded-2xl border border-ink/15 bg-cream/40 p-4 transition has-checked:border-gold has-checked:bg-night has-checked:text-cream has-checked:shadow-glow has-focus-visible:ring-4 has-focus-visible:ring-gold/30">
+                  <input type="radio" name="package_id" value={pkg.id} class="sr-only" checked={pkg.id === defaultPackage?.id} data-questions={pkg.questions} />
+                  {pkg.badge && <span class="absolute -top-2.5 right-3 rounded-full bg-blush px-2 py-0.5 text-[0.65rem] font-bold tracking-wider text-night uppercase">{pkg.badge}</span>}
+                  <span class="block font-display text-3xl font-semibold">{formatPrice(pkg.price)}</span>
+                  <span class="mt-0.5 block text-sm font-semibold">{pkg.label}</span>
+                  {pkg.first_time_only && <span class="mt-0.5 block text-xs opacity-75">New clients only</span>}
+                </label>
+              ))
+            }
+          </div>
+          <p id="package_id-error" class="field-error" data-error-for="package_id" hidden></p>
+        </fieldset>
+
+        <fieldset class="mt-8">
+          <legend class="text-lg font-semibold text-night">2. About your reading</legend>
+          <div class="mt-3 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="reading_type" class="field-label">What is it about?</label>
+              <select id="reading_type" name="reading_type" required class="field-input" aria-describedby="reading_type-error">
+                <option value="" selected disabled>Choose a topic</option>
+                {site.reading_types.map((option) => <option value={option.id}>{option.label}</option>)}
+              </select>
+              <p id="reading_type-error" class="field-error" data-error-for="reading_type" hidden></p>
+            </div>
+            <div>
+              <label for="language" class="field-label">Voice note language</label>
+              <select id="language" name="language" required class="field-input" aria-describedby="language-error">
+                <option value="" selected disabled>Choose a language</option>
+                {site.languages.map((option) => <option value={option.id}>{option.label}</option>)}
+              </select>
+              <p id="language-error" class="field-error" data-error-for="language" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="mt-8">
+          <legend class="text-lg font-semibold text-night">3. Your questions</legend>
+          <p class="mt-1 text-sm text-muted">One question per box. Be as open as you like.</p>
+          <p id="questions-error" class="field-error" data-error-for="questions" hidden></p>
+          <div class="mt-4 space-y-5" data-question-list>
+            {Array.from({ length: defaultPackage?.questions ?? 1 }, (_, index) => <QuestionField index={index} min={limits.question_min} max={limits.question_max} />)}
+          </div>
+          <template data-question-template>
+            <QuestionField index={0} min={limits.question_min} max={limits.question_max} />
+          </template>
+        </fieldset>
+
+        <fieldset class="mt-8">
+          <legend class="text-lg font-semibold text-night">4. Where should we reply?</legend>
+          <div class="mt-3 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="email" class="field-label">Email</label>
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" class="field-input" placeholder="you@example.com" aria-describedby="email-error" />
+              <p id="email-error" class="field-error" data-error-for="email" hidden></p>
+            </div>
+            <div>
+              <label for="phone" class="field-label">Phone <span class="font-normal text-muted">(optional)</span></label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" class="field-input" placeholder="+91 98765 43210" aria-describedby="phone-error" />
+              <p id="phone-error" class="field-error" data-error-for="phone" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <details class="group mt-6 rounded-2xl border border-ink/10 bg-cream/40 p-4 open:bg-cream/60" data-optional>
+          <summary class="flex cursor-pointer list-none items-center justify-between font-semibold text-night [&::-webkit-details-marker]:hidden">
+            Add optional details
+            <span class="text-gold-deep transition group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="mt-2 text-sm text-muted">Not needed for an accurate reading. Share only if you want to.</p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-[1fr_8rem]">
+            <div>
+              <label for="name" class="field-label">Name</label>
+              <input id="name" name="name" type="text" autocomplete="given-name" maxlength={limits.name_max} class="field-input" aria-describedby="name-error" />
+              <p id="name-error" class="field-error" data-error-for="name" hidden></p>
+            </div>
+            <div>
+              <label for="age" class="field-label">Age</label>
+              <input id="age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" class="field-input" aria-describedby="age-error" />
+              <p id="age-error" class="field-error" data-error-for="age" hidden></p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <label for="details" class="field-label">Anything else we should know?</label>
+            <textarea id="details" name="details" rows="3" maxlength={limits.details_max} class="field-input resize-y" aria-describedby="details-error"></textarea>
+            <p id="details-error" class="field-error" data-error-for="details" hidden></p>
+          </div>
+        </details>
+
+        <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button type="submit" class="btn-gold mt-8 w-full text-lg disabled:cursor-wait disabled:opacity-70" data-submit>
+          <span data-submit-label>Send my booking request</span>
+          <span aria-hidden="true">✦</span>
+        </button>
+
+        <p class="mt-4 text-center text-xs leading-relaxed text-muted">
+          {site.legal.form_disclaimer} By sending, you agree to our <a href="/privacy" class="underline decoration-gold-deep/50 underline-offset-2 hover:text-night">privacy policy</a> and <a href="/disclaimer" class="underline decoration-gold-deep/50 underline-offset-2 hover:text-night">disclaimer</a>.
+        </p>
+
+        <div class="mt-4 rounded-2xl px-4 py-3 text-sm font-medium empty:hidden data-[tone=error]:bg-red-50 data-[tone=error]:text-red-900 data-[tone=info]:bg-cream data-[tone=info]:text-ink" role="status" aria-live="polite" data-status></div>
+      </form>
+
+      <div class="py-6 text-center" data-success hidden tabindex="-1">
+        <div class="mx-auto grid size-20 place-items-center rounded-full bg-night text-gold shadow-glow">
+          <Icon name="sparkle" class="size-10" />
+        </div>
+        <h3 class="mt-6 text-4xl font-semibold text-night">Your request is in</h3>
+        <p class="mx-auto mt-3 max-w-md leading-relaxed text-muted">
+          Thank you. We have emailed you a confirmation. We will reply <strong class="text-ink">{site.reply_time_promise}</strong> with simple payment details.
+        </p>
+        <p class="mt-2 text-sm text-muted">Can't see it? Check your spam or promotions folder.</p>
+        <button type="button" class="mt-8 inline-flex min-h-12 items-center justify-center rounded-full border border-night/20 px-6 font-semibold text-night transition hover:bg-night hover:text-cream" data-reset>
+          Book another reading
+        </button>
+      </div>
+    </div>
+
+    {
+      links.length > 0 && (
+        <div class="mt-10 text-center">
+          <p class="text-sm font-semibold text-muted">Prefer to reach out directly?</p>
+          <ul class="mt-4 flex flex-wrap justify-center gap-3">
+            {links.map((link) => (
+              <li>
+                <a href={link.href} class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-night shadow-card ring-1 ring-ink/5 transition hover:bg-night hover:text-gold" rel={link.kind === "email" ? undefined : "noopener noreferrer"} target={link.kind === "email" ? undefined : "_blank"}>
+                  <Icon name={link.kind} class="size-5" />
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { initBookingForm } from "../scripts/booking-form";
+
+  initBookingForm();
+</script>

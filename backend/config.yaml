@@ -1,0 +1,29 @@
+listen_addr: 127.0.0.1:8081
+
+contact:
+  owner_email: ${OWNER_EMAIL}
+  body_limit_bytes: 32768
+
+rate_limits:
+  cache_size: 50000
+  ttl: 24h
+  rules:
+    contact_ip_attempts: { requests: 20, per: 1h, burst: 20 }
+    contact_ip_sends: { requests: 3, per: 1h, burst: 3 }
+    contact_email: { requests: 2, per: 24h, burst: 2 }
+    contact_global: { requests: 150, per: 24h, burst: 150 }
+
+smtp:
+  from_name: Star Tarot
+  timeout: 20s
+  senders:
+    - email: ${SMTP_SENDER_1_EMAIL}
+      host: smtp.gmail.com
+      port: 587
+      username: ${SMTP_SENDER_1_USERNAME}
+      password: ${SMTP_SENDER_1_PASSWORD}
+    - email: ${SMTP_SENDER_2_EMAIL}
+      host: smtp.gmail.com
+      port: 587
+      username: ${SMTP_SENDER_2_USERNAME}
+      password: ${SMTP_SENDER_2_PASSWORD}

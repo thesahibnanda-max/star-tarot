@@ -1,0 +1,55 @@
+---
+import { contactLinks, site } from "../lib/site";
+import Icon from "./Icon.astro";
+
+const links = contactLinks(site.contact);
+const year = new Date().getFullYear();
+const sections = [
+  { href: "/#why", label: "Why us" },
+  { href: "/#reviews", label: "Reviews" },
+  { href: "/#prices", label: "Prices" },
+  { href: "/#book", label: "Book" },
+];
+---
+
+<footer class="bg-night-deep px-5 pt-14 pb-28 text-cream/70 sm:px-8">
+  <div class="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <a href="/" class="inline-flex items-center gap-2 font-display text-2xl font-semibold text-cream">
+        <Icon name="sparkle" class="size-5 text-gold" />
+        {site.brand_name}
+      </a>
+      <p class="mt-3 max-w-sm text-sm leading-relaxed">{site.tagline}.</p>
+      {
+        links.length > 0 && (
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {links.map((link) => (
+              <li>
+                <a href={link.href} class="grid size-11 place-items-center rounded-full border border-cream/15 text-cream transition hover:border-gold hover:text-gold" aria-label={link.label} rel={link.kind === "email" ? undefined : "noopener noreferrer"} target={link.kind === "email" ? undefined : "_blank"}>
+                  <Icon name={link.kind} class="size-5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    <nav aria-label="Sections">
+      <p class="text-xs font-bold tracking-[0.25em] text-gold uppercase">Explore</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        {sections.map((section) => <li><a href={section.href} class="transition hover:text-gold">{section.label}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <p class="text-xs font-bold tracking-[0.25em] text-gold uppercase">Legal</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a href="/privacy" class="transition hover:text-gold">Privacy policy</a></li>
+        <li><a href="/disclaimer" class="transition hover:text-gold">Disclaimer</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="mx-auto mt-12 max-w-6xl border-t border-cream/10 pt-6 text-xs text-cream/50">
+    <p>© {year} {site.brand_name}. {site.legal.form_disclaimer}</p>
+    <p class="mt-2">Card artwork: Pamela Colman Smith, 1909, public domain, via <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)" class="underline underline-offset-2 hover:text-gold" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a>.</p>
+  </div>
+</footer>

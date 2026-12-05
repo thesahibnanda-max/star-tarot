@@ -1,0 +1,29 @@
+---
+import { site } from "../lib/site";
+import Icon from "./Icon.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+const icons = ["cards", "moon", "sparkle", "star", "email"];
+---
+
+<section id="decks" class="relative overflow-hidden bg-night px-5 py-20 text-cream sm:px-8 sm:py-28" aria-labelledby="decks-title">
+  <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgb(217_178_95/0.14),transparent_45%),radial-gradient(circle_at_10%_90%,rgb(232_185_181/0.1),transparent_45%)]" aria-hidden="true"></div>
+  <div class="relative">
+    <SectionHeading eyebrow="The decks" title="The right cards for your question" id="decks-title" intro="Not just Rider-Waite. Each reading uses the deck that suits what you ask." tone="dark" />
+    <ul class="mx-auto mt-12 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        site.decks.map((deck, index) => (
+          <li class="flex gap-4 rounded-3xl border border-gold/20 bg-white/[0.04] p-6 backdrop-blur-sm transition hover:border-gold/50">
+            <span class="grid size-11 shrink-0 place-items-center rounded-xl border border-gold/40 text-gold">
+              <Icon name={icons[index % icons.length] ?? "star"} class="size-5" />
+            </span>
+            <div>
+              <h3 class="text-xl font-semibold text-cream">{deck.name}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-cream/70">{deck.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

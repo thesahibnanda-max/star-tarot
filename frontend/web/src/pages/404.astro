@@ -1,0 +1,21 @@
+---
+import Icon from "../components/Icon.astro";
+import Starfield from "../components/Starfield.astro";
+import { site } from "../lib/site";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title={`Page not found · ${site.brand_name}`} noindex>
+  <main id="main" class="relative isolate grid min-h-svh place-items-center overflow-hidden bg-night px-5 text-center text-cream">
+    <Starfield count={70} seed={404} />
+    <div class="relative">
+      <Icon name="moon" class="mx-auto size-14 text-gold" />
+      <h1 class="mt-6 text-5xl font-semibold sm:text-6xl">Lost among the stars</h1>
+      <p class="mx-auto mt-4 max-w-md text-lg text-cream/75">The page you were looking for has drifted away. Your reading is still one tap away.</p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/" class="btn-gold">Go home</a>
+        <a href="/#book" class="btn-ghost">Book a reading</a>
+      </div>
+    </div>
+  </main>
+</Layout>

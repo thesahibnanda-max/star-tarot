@@ -1,0 +1,23 @@
+{{if .Booking.Package.FirstTimeOnly}}*** FIRST-TIME OFFER CLAIMED - check this email against your past clients before sending payment details ***
+
+{{end}}New {{.BrandName}} booking
+
+Package:      {{.Booking.Package.Label}} ({{.CurrencySymbol}}{{.Booking.Package.Price}})
+Reading type: {{.Booking.ReadingType.Label}}
+Language:     {{.Booking.Language.Label}}
+
+Questions:
+{{range $i, $q := .Booking.Request.Questions}}{{inc $i}}. {{$q}}
+{{end}}
+Email:   {{.Booking.Request.Email}}
+Phone:   {{or .Booking.Request.Phone "-"}}
+Name:    {{or .Booking.Request.Name "-"}}
+Age:     {{if .Booking.Request.Age}}{{deref .Booking.Request.Age}}{{else}}-{{end}}
+
+Extra details:
+{{or .Booking.Request.Details "-"}}
+
+Received: {{.ReceivedAt}}
+IP:       {{.ClientIP}}
+
+Reply to this email to answer the client directly.

@@ -1,0 +1,25 @@
+---
+type Props = { index: number; min: number; max: number };
+
+const { index, min, max } = Astro.props;
+const id = `question-${index}`;
+---
+
+<div data-question>
+  <label for={id} class="field-label" data-question-label>Question {index + 1}</label>
+  <textarea
+    id={id}
+    name="questions"
+    rows="3"
+    minlength={min}
+    maxlength={max}
+    required
+    class="field-input resize-y"
+    placeholder="e.g. Will things work out with the person I am thinking about?"
+    aria-describedby={`${id}-error ${id}-count`}
+    data-question-input></textarea>
+  <div class="mt-1 flex items-start justify-between gap-3">
+    <p id={`${id}-error`} class="field-error" data-error-for={`questions[${index}]`} hidden></p>
+    <span id={`${id}-count`} class="ml-auto shrink-0 text-xs text-muted tabular-nums" data-count aria-live="off">0/{max}</span>
+  </div>
+</div>

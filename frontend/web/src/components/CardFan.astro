@@ -1,0 +1,40 @@
+---
+import { Picture } from "astro:assets";
+import aceOfCups from "../assets/cards/ace-of-cups.jpg";
+import theSun from "../assets/cards/the-sun.jpg";
+import wheelOfFortune from "../assets/cards/wheel-of-fortune.jpg";
+
+const cards = [
+  { image: wheelOfFortune, name: "Wheel of Fortune", tilt: -15, x: "-96%", y: "-45%", delay: "0s", layer: 1 },
+  { image: theSun, name: "The Sun", tilt: 0, x: "-50%", y: "-52%", delay: "-2.3s", layer: 3 },
+  { image: aceOfCups, name: "Ace of Cups", tilt: 15, x: "-4%", y: "-45%", delay: "-4.6s", layer: 2 },
+];
+---
+
+<div class="relative mx-auto h-52 w-full max-w-sm [@media(max-height:760px)]:h-44 max-[360px]:h-36 sm:h-72 lg:h-[27rem] lg:max-w-lg" aria-hidden="true">
+  <div class="absolute top-1/2 left-1/2 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(217_178_95/0.35),transparent_65%)] blur-2xl"></div>
+  {
+    cards.map((card) => (
+      <div
+        class="absolute top-1/2 left-1/2 aspect-[640/1104] h-full animate-float"
+        style={`--tilt:${card.tilt}deg;translate:${card.x} ${card.y};animation-delay:${card.delay};z-index:${card.layer}`}
+      >
+        <div class="h-full w-full overflow-hidden rounded-[0.85rem] bg-cream p-[3%] shadow-[0_0_0_1px_rgb(217_178_95/0.7),0_28px_60px_-22px_rgb(0_0_0/0.85)]">
+          <Picture
+            src={card.image}
+            alt=""
+            formats={["avif", "webp"]}
+            fallbackFormat="jpg"
+            widths={[160, 240, 320, 480]}
+            sizes="(min-width: 1024px) 250px, (min-width: 640px) 168px, 150px"
+            quality={50}
+            loading="eager"
+            fetchpriority={card.layer === 3 ? "high" : "auto"}
+            decoding="async"
+            class="h-full w-full rounded-[0.55rem] object-cover"
+          />
+        </div>
+      </div>
+    ))
+  }
+</div>

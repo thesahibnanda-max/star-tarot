@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+/app
+/frontend/dist/*
+!/frontend/dist/.gitkeep
+/frontend/web/node_modules/
+/frontend/web/src/generated/
+/frontend/web/.astro/
+/frontend/web/test-results/
+/frontend/web/playwright-report/
+coverage.out

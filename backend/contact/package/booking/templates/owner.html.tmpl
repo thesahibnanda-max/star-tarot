@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f7efe4;font-family:Georgia,'Times New Roman',serif;color:#2b2540;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;">
+<tr><td style="background:#141b3a;padding:24px;color:#d9b25f;font-size:22px;">&#10022; New {{.BrandName}} booking</td></tr>
+{{if .Booking.Package.FirstTimeOnly}}<tr><td style="background:#e8b9b5;padding:12px 24px;font-weight:bold;color:#141b3a;">FIRST-TIME OFFER CLAIMED &mdash; check against past clients before sending payment details</td></tr>{{end}}
+<tr><td style="padding:24px;font-size:16px;line-height:1.6;">
+<p style="margin:0 0 4px;"><strong>Package:</strong> {{.Booking.Package.Label}} ({{.CurrencySymbol}}{{.Booking.Package.Price}})</p>
+<p style="margin:0 0 4px;"><strong>Reading type:</strong> {{.Booking.ReadingType.Label}}</p>
+<p style="margin:0 0 16px;"><strong>Language:</strong> {{.Booking.Language.Label}}</p>
+<p style="margin:0 0 4px;"><strong>Questions</strong></p>
+<ol style="margin:0 0 16px;padding-left:20px;">{{range .Booking.Request.Questions}}<li style="margin-bottom:6px;">{{.}}</li>{{end}}</ol>
+<p style="margin:0 0 4px;"><strong>Email:</strong> {{.Booking.Request.Email}}</p>
+<p style="margin:0 0 4px;"><strong>Phone:</strong> {{or .Booking.Request.Phone "-"}}</p>
+<p style="margin:0 0 4px;"><strong>Name:</strong> {{or .Booking.Request.Name "-"}}</p>
+<p style="margin:0 0 16px;"><strong>Age:</strong> {{if .Booking.Request.Age}}{{deref .Booking.Request.Age}}{{else}}-{{end}}</p>
+<p style="margin:0 0 4px;"><strong>Extra details</strong></p>
+<p style="margin:0 0 16px;white-space:pre-wrap;">{{or .Booking.Request.Details "-"}}</p>
+<p style="margin:0;color:#6b6480;font-size:13px;">Received {{.ReceivedAt}} &middot; IP {{.ClientIP}} &middot; Reply to this email to answer the client directly.</p>
+</td></tr>
+</table>
+</body>
+</html>

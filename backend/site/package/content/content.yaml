@@ -1,0 +1,154 @@
+brand_name: Star Tarot
+reader_name: Tina
+tagline: Voice-note tarot readings that feel truly personal
+promise: Ask what is on your heart and receive a real voice-note reading in your language. No AI-written text. No prying questions.
+hero_badge: First question ₹99
+reply_time_promise: within 24 hours
+currency_symbol: ₹
+
+seo:
+  title: Star Tarot · Personal voice-note tarot readings in English, Hindi & more
+  description: Accurate tarot readings sent as personal voice notes in English, Hindi, Bengali, Punjabi or Telugu. Rider-Waite, zodiac, Hindu god and oracle cards. First question ₹99.
+  site_url: ""
+  og_image: ""
+
+usps:
+  - icon: voice
+    title: Real voice-note readings
+    text: Every reading is a personal voice note in English, Hindi, Bengali, Punjabi, Telugu or a mix. Never copy-pasted text, never AI-written.
+  - icon: cards
+    title: More than Rider-Waite
+    text: Planet and zodiac tarot, Hindu god cards, oracle decks and custom-made message cards, chosen for your question.
+  - icon: target
+    title: Accurate, even for skeptics
+    text: Clients who did not believe in tarot keep writing back surprised by how specific their reading was.
+  - icon: lock
+    title: No private details needed
+    text: Other readers ask for your name, age and personal details to connect with spirit guides. We do not. Your question is enough.
+
+steps:
+  - title: Ask
+    text: Pick a package and write your questions below. Name and age are optional.
+  - title: Pay
+    text: We reply by email with simple payment details.
+  - title: Receive your voice note
+    text: Your personal reading arrives as a voice note in the language you chose.
+
+packages:
+  - id: first_time
+    label: First reading
+    questions: 1
+    price: 99
+    first_time_only: true
+    badge: New here
+    highlight: true
+  - id: single
+    label: 1 question
+    questions: 1
+    price: 149
+    first_time_only: false
+    badge: ""
+    highlight: false
+  - id: triple
+    label: 3 questions
+    questions: 3
+    price: 349
+    first_time_only: false
+    badge: ""
+    highlight: false
+  - id: five
+    label: 5 questions
+    questions: 5
+    price: 499
+    first_time_only: false
+    badge: Best value
+    highlight: false
+
+reading_types:
+  - id: love
+    label: Love life
+  - id: career
+    label: Career
+  - id: finance
+    label: Finance
+  - id: family
+    label: Family & friends
+  - id: studies
+    label: Studies
+  - id: health
+    label: Health & wellbeing
+  - id: spiritual
+    label: Spiritual growth
+  - id: general
+    label: General guidance
+
+languages:
+  - id: english
+    label: English
+  - id: hindi
+    label: Hindi
+  - id: bengali
+    label: Bengali
+  - id: punjabi
+    label: Punjabi
+  - id: telugu
+    label: Telugu
+  - id: mix
+    label: A mix of languages
+
+decks:
+  - name: Rider-Waite tarot
+    text: The classic 78-card deck for clear, grounded answers.
+  - name: Planet & zodiac tarot
+    text: Cards tied to the planets and your sign's energy.
+  - name: Hindu god cards
+    text: Guidance channelled through the deities.
+  - name: Oracle cards
+    text: Gentle, intuitive messages beyond the tarot structure.
+  - name: Custom message cards
+    text: Hand-made cards with messages written for moments like yours.
+
+testimonials:
+  - file: testimonial-01.png
+    alt: "WhatsApp chats after voice-note readings. One client wrote: Damn girl, you are a genius, how can you be so accurate. Another, a self-described atheist: Are you a psych major? I don't believe in tarot but this was pretty accurate."
+  - file: testimonial-02.png
+    alt: "WhatsApp chats after voice-note readings. Clients wrote: For that friend part, it's actually true, how could you tell so accurately. OMG girl, this is crazy accurate. Why is it accurate every time, you are really good at it."
+  - file: testimonial-03.png
+    alt: "WhatsApp chats after voice-note readings. Clients wrote: Holy God, why are your readings so apt, I'll cry. The reading is so accurate, I had tears in my eyes. My cousin found your reading way too accurate, she seems really relieved."
+
+contact:
+  email: tinaforwriting@gmail.com
+  linkedin: ""
+  instagram: ""
+  reddit: ""
+  whatsapp: ""
+
+meta_pixel_id: ""
+
+legal:
+  privacy:
+    - heading: What we collect
+      body: When you book a reading we receive the details you type into the form - your email address, your questions, the package, reading type and language you choose, and anything optional you add such as your name, age, phone number or extra details. We also see basic technical information such as your IP address, used only to stop abuse.
+    - heading: How we use it
+      body: We use your details only to reply to you, arrange payment and send your reading. Your request is delivered to us by email and we send you one confirmation email. We do not sell or share your details with anyone.
+    - heading: Advertising cookies
+      body: If enabled, this site uses the Meta Pixel to measure which of our ads bring visitors and bookings. Meta may set cookies and receive information about your visit under its own privacy policy. You can block these cookies in your browser settings.
+    - heading: How long we keep it
+      body: Booking emails are kept only as long as needed to complete your reading and answer follow-up questions. The website itself does not store your booking in a database.
+    - heading: Your choices
+      body: You can ask us to delete your messages or correct your details at any time by replying to any email from us.
+  disclaimer:
+    - heading: Guidance, not guarantees
+      body: Tarot and oracle readings are offered for guidance, reflection and entertainment. They describe possibilities and energies, not fixed outcomes, and the choices you make remain your own.
+    - heading: Not professional advice
+      body: A reading is not a substitute for professional medical, mental health, legal or financial advice. Please consult a qualified professional for decisions in those areas, and seek urgent help if you are in crisis.
+    - heading: Payments
+      body: Readings are prepared personally after payment is confirmed. Because each reading is unique and delivered as a recorded voice note, completed readings cannot be refunded.
+  form_disclaimer: Readings are for guidance and reflection, not medical, legal or financial advice.
+
+limits:
+  question_min: 5
+  question_max: 500
+  details_max: 1500
+  name_max: 80
+  min_fill_ms: 3000

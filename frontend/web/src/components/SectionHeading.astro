@@ -1,0 +1,11 @@
+---
+type Props = { eyebrow: string; title: string; id: string; intro?: string; tone?: "light" | "dark" };
+
+const { eyebrow, title, id, intro, tone = "light" } = Astro.props;
+---
+
+<div class="mx-auto max-w-2xl text-center">
+  <p class:list={["eyebrow", tone === "dark" && "text-gold"]}>{eyebrow}</p>
+  <h2 id={id} class:list={["section-title", tone === "dark" && "text-cream"]}>{title}</h2>
+  {intro && <p class:list={["mt-4 text-lg leading-relaxed", tone === "dark" ? "text-cream/75" : "text-muted"]}>{intro}</p>}
+</div>

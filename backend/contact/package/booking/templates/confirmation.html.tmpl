@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f7efe4;font-family:Georgia,'Times New Roman',serif;color:#2b2540;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;">
+<tr><td style="background:#141b3a;padding:32px 24px;text-align:center;">
+<div style="color:#d9b25f;font-size:14px;letter-spacing:4px;">&#10022; &middot; &#10022; &middot; &#10022;</div>
+<div style="color:#f7efe4;font-size:26px;margin-top:8px;">{{.BrandName}}</div>
+</td></tr>
+<tr><td style="padding:28px 24px;font-size:16px;line-height:1.7;">
+<p style="margin:0 0 16px;font-size:20px;color:#141b3a;">Your request is in &#10022;</p>
+<p style="margin:0 0 16px;">Thank you for booking <strong>{{.Booking.Package.Label}}</strong> ({{.CurrencySymbol}}{{.Booking.Package.Price}}).</p>
+<p style="margin:0 0 8px;"><strong>What happens next</strong></p>
+<ol style="margin:0 0 16px;padding-left:20px;">
+<li>We reply {{.ReplyTimePromise}} with simple payment details.</li>
+<li>Once payment is confirmed, your reading is prepared personally.</li>
+<li>It arrives as a voice note in {{.Booking.Language.Label}}.</li>
+</ol>
+<p style="margin:0;color:#6b6480;font-size:13px;">If you did not make this request, you can ignore this email.</p>
+</td></tr>
+</table>
+</body>
+</html>

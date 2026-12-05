@@ -1,0 +1,61 @@
+---
+import { formatPrice, site } from "../lib/site";
+import Icon from "./Icon.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+const perQuestion = (price: number, questions: number) => Math.round(price / questions);
+const included = ["Personal voice note", "Your choice of language", `Reply ${site.reply_time_promise}`, "Pay only after we reply"];
+---
+
+<section id="prices" class="px-5 py-20 sm:px-8 sm:py-28" aria-labelledby="prices-title">
+  <SectionHeading eyebrow="Prices" title="Simple, honest pricing" id="prices-title" />
+  <ul class="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink/80">
+    {
+      included.map((item) => (
+        <li class="flex items-center gap-1.5">
+          <Icon name="check" class="size-4 text-gold-deep" />
+          {item}
+        </li>
+      ))
+    }
+  </ul>
+  <ul class="mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+    {
+      site.packages.map((pkg) => (
+        <li
+          class:list={[
+            "relative flex flex-col rounded-3xl p-4 pt-6 transition duration-300 sm:p-7",
+            pkg.highlight ? "bg-night text-cream shadow-glow lg:-translate-y-3" : "bg-white text-ink shadow-card ring-1 ring-ink/5",
+          ]}
+        >
+          {pkg.badge && (
+            <span class:list={["absolute -top-3 left-4 rounded-full px-2.5 py-1 text-[0.65rem] font-bold tracking-wider uppercase sm:left-7 sm:text-xs", pkg.highlight ? "bg-gold text-night" : "bg-blush text-night"]}>
+              {pkg.badge}
+            </span>
+          )}
+          <h3 class:list={["text-xl font-semibold sm:text-2xl", pkg.highlight ? "text-cream" : "text-night"]}>{pkg.label}</h3>
+          <p class:list={["mt-2 font-display text-5xl font-semibold sm:mt-4 sm:text-6xl", pkg.highlight ? "text-gold" : "text-night"]}>{formatPrice(pkg.price)}</p>
+          <p class:list={["mt-1 flex-1 text-xs leading-snug sm:mt-2 sm:text-sm", pkg.highlight ? "text-cream/70" : "text-muted"]}>
+            {pkg.first_time_only
+              ? "Your very first question with us"
+              : pkg.questions === 1
+                ? "One question, answered in depth"
+                : `${formatPrice(perQuestion(pkg.price, pkg.questions))} per question`}
+          </p>
+          <a
+            href="#book"
+            data-choose-package={pkg.id}
+            aria-label={`Choose ${pkg.label}, ${formatPrice(pkg.price)}`}
+            class:list={[
+              "mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition sm:mt-8 sm:min-h-12 sm:text-base",
+              pkg.highlight ? "bg-gold text-night hover:bg-gold-light" : "bg-night text-cream hover:bg-night-soft",
+            ]}
+          >
+            Choose
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="mx-auto mt-8 max-w-xl text-center text-sm text-muted">The first-reading price is for new clients only. We trust you to use it once.</p>
+</section>
