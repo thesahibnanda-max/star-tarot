@@ -12,29 +12,45 @@ export function initBookingSheet() {
 
   let heroVisible = true;
   let bookVisible = false;
+  const competingVisible = new Set<Element>();
 
   const renderBar = () => {
-    const visible = !heroVisible && !bookVisible && !sheet.open;
+    const visible = !heroVisible && !bookVisible && competingVisible.size === 0 && !sheet.open;
     bar.dataset.visible = String(visible);
     openButton.tabIndex = visible ? 0 : -1;
   };
 
-  const open = () => {
+  let returnFocus: HTMLElement = openButton;
+
+  const open = (trigger: HTMLElement, focusQuestion: boolean) => {
+    returnFocus = trigger;
     slot.append(card);
     document.documentElement.classList.add("overflow-hidden");
     sheet.showModal();
     renderBar();
     card.querySelector<HTMLInputElement>('input[name="package_id"]:checked')?.focus({ preventScroll: true });
+    if (focusQuestion) {
+      requestAnimationFrame(async () => {
+        const question = card.querySelector<HTMLTextAreaElement>("[data-question-input]");
+        if (!question) return;
+        question.focus({ preventScroll: true });
+        await Promise.allSettled(sheet.getAnimations().map((animation) => animation.finished));
+        question.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+    }
   };
 
   const restore = () => {
     home.prepend(card);
     document.documentElement.classList.remove("overflow-hidden");
     renderBar();
-    openButton.focus({ preventScroll: true });
+    returnFocus.focus({ preventScroll: true });
   };
 
-  openButton.addEventListener("click", open);
+  openButton.addEventListener("click", () => open(openButton, false));
+  for (const trigger of document.querySelectorAll<HTMLElement>("[data-open-booking]")) {
+    trigger.addEventListener("click", () => open(trigger, true));
+  }
   closeButton.addEventListener("click", () => sheet.close());
   sheet.addEventListener("close", restore);
   sheet.addEventListener("click", (event) => {
@@ -59,4 +75,13 @@ export function initBookingSheet() {
     },
     { threshold: 0.05 },
   ).observe(bookSection);
+
+  const competing = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) competingVisible.add(entry.target);
+      else competingVisible.delete(entry.target);
+    }
+    renderBar();
+  });
+  for (const element of document.querySelectorAll("[data-hides-sticky-bar]")) competing.observe(element);
 }

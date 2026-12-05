@@ -137,7 +137,7 @@ func cacheControlFor(name string) string {
 	switch {
 	case strings.HasPrefix("/"+name, hashedPrefix):
 		return immutableCache
-	case strings.HasSuffix(name, ".html"):
+	case strings.HasSuffix(name, ".html"), strings.HasSuffix(name, ".json"):
 		return htmlCache
 	default:
 		return assetCache

@@ -29,6 +29,14 @@ func TestRun_WritesSiteJSONAndImages(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, want, exported)
 
+	rawDeck, err := os.ReadFile(filepath.Join(outDir, "deck.json"))
+	require.NoError(t, err)
+	exportedDeck, err := utils.StringToObjectJSON[[]content.TarotCard](string(rawDeck))
+	require.NoError(t, err)
+	wantDeck, err := content.LoadTarotDeck()
+	require.NoError(t, err)
+	assert.Equal(t, wantDeck, exportedDeck)
+
 	for _, testimonial := range want.Testimonials {
 		data, err := os.ReadFile(filepath.Join(outDir, "testimonials", testimonial.File))
 		require.NoError(t, err, testimonial.File)

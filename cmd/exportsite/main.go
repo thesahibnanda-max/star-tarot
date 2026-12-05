@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	outDir := flag.String("out", "frontend/web/src/generated", "directory to write site.json and testimonial images into")
+	outDir := flag.String("out", "frontend/web/src/generated", "directory to write site.json, deck.json and testimonial images into")
 	flag.Parse()
 
 	if err := run(*outDir); err != nil {
@@ -33,6 +33,16 @@ func run(outDir string) error {
 		return fmt.Errorf("encode site.json: %w", err)
 	}
 
+	deck, err := content.LoadTarotDeck()
+	if err != nil {
+		return err
+	}
+
+	deckJSON, err := utils.ObjectToStringJSON(deck)
+	if err != nil {
+		return fmt.Errorf("encode deck.json: %w", err)
+	}
+
 	testimonialsDir := filepath.Join(outDir, "testimonials")
 	if err := os.RemoveAll(testimonialsDir); err != nil {
 		return fmt.Errorf("clean testimonials dir: %w", err)
@@ -43,6 +53,10 @@ func run(outDir string) error {
 
 	if err := os.WriteFile(filepath.Join(outDir, "site.json"), []byte(siteJSON), 0o644); err != nil {
 		return fmt.Errorf("write site.json: %w", err)
+	}
+
+	if err := os.WriteFile(filepath.Join(outDir, "deck.json"), []byte(deckJSON), 0o644); err != nil {
+		return fmt.Errorf("write deck.json: %w", err)
 	}
 
 	for _, testimonial := range site.Testimonials {

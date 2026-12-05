@@ -50,7 +50,7 @@ type SEO struct {
 }
 
 type USP struct {
-	Icon  string `json:"icon" yaml:"icon" validate:"required,oneof=voice cards target lock star moon"`
+	Icon  string `json:"icon" yaml:"icon" validate:"required,oneof=voice cards target lock star moon heart listen"`
 	Title string `json:"title" yaml:"title" validate:"required,singleline,max=60"`
 	Text  string `json:"text" yaml:"text" validate:"required,max=300"`
 }

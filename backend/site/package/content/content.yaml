@@ -25,6 +25,12 @@ usps:
   - icon: lock
     title: No private details needed
     text: Other readers ask for your name, age and personal details to connect with spirit guides. We do not. Your question is enough.
+  - icon: heart
+    title: Empathetic, yet honest
+    text: Every reading is gentle and kind, but never sugar-coated. You hear what the cards really say, delivered with care.
+  - icon: listen
+    title: Mantras to help you manifest
+    text: Along with your reading you get mantras and subliminals to listen to, chosen to help you manifest what you asked about.
 
 steps:
   - title: Ask

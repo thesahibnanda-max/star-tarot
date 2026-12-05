@@ -1,0 +1,390 @@
+- id: the-fool
+  name: The Fool
+  arcana: major
+  keywords: [beginnings, trust, adventure]
+  message: A fresh start is closer than it looks. You do not need the whole map today, only the courage to take the first step and trust that the road will meet you.
+- id: the-magician
+  name: The Magician
+  arcana: major
+  keywords: [willpower, skill, manifesting]
+  message: Everything you need is already in your hands. This is a day to stop waiting for permission and turn what you want into something real.
+- id: the-high-priestess
+  name: The High Priestess
+  arcana: major
+  keywords: [intuition, mystery, inner voice]
+  message: Your gut already knows. Not everything is spoken out loud yet, so listen to the quiet feeling underneath the noise and let the truth show itself.
+- id: the-empress
+  name: The Empress
+  arcana: major
+  keywords: [abundance, nurturing, beauty]
+  message: Something you have been caring for is ready to bloom. Be as gentle with yourself as you are with the people you love, and let good things grow.
+- id: the-emperor
+  name: The Emperor
+  arcana: major
+  keywords: [structure, stability, leadership]
+  message: Steady ground comes from clear choices. Set your boundaries, make a plan, and stand firmly behind what you have decided.
+- id: the-hierophant
+  name: The Hierophant
+  arcana: major
+  keywords: [wisdom, tradition, guidance]
+  message: Guidance is available if you ask for it. A trusted path, a wise person or an old lesson holds the answer you are looking for.
+- id: the-lovers
+  name: The Lovers
+  arcana: major
+  keywords: [love, harmony, choice]
+  message: A meaningful connection or an important choice is in front of you. Follow what feels aligned with your heart, not only what feels safe.
+- id: the-chariot
+  name: The Chariot
+  arcana: major
+  keywords: [drive, victory, focus]
+  message: Momentum is on your side. Hold the reins, keep your eyes on where you want to go, and you will move further than you expect.
+- id: strength
+  name: Strength
+  arcana: major
+  keywords: [courage, patience, compassion]
+  message: Your quiet strength is bigger than the problem. Softness and patience will win where force would not.
+- id: the-hermit
+  name: The Hermit
+  arcana: major
+  keywords: [reflection, solitude, inner light]
+  message: A little time alone brings clarity. Step back from other people's opinions and let your own inner light show you the way.
+- id: wheel-of-fortune
+  name: Wheel of Fortune
+  arcana: major
+  keywords: [change, luck, cycles]
+  message: The wheel is turning. What felt stuck is beginning to move, and a lucky shift may arrive sooner than you think.
+- id: justice
+  name: Justice
+  arcana: major
+  keywords: [truth, fairness, balance]
+  message: Honesty sets things right. A fair outcome is on its way, and the truth you have been holding matters more than you know.
+- id: the-hanged-man
+  name: The Hanged Man
+  arcana: major
+  keywords: [pause, surrender, new perspective]
+  message: A pause is not a failure. Looking at things from a completely different angle will show you what rushing never could.
+- id: death
+  name: Death
+  arcana: major
+  keywords: [endings, transformation, renewal]
+  message: Something old is finishing so something truer can begin. Let go of what has run its course, because room is being made for you.
+- id: temperance
+  name: Temperance
+  arcana: major
+  keywords: [balance, healing, patience]
+  message: Slow and steady brings peace. Blend the different parts of your life with patience, and calm will follow.
+- id: the-devil
+  name: The Devil
+  arcana: major
+  keywords: [attachment, temptation, release]
+  message: Notice what is holding you more tightly than it should. Once you see the pattern clearly, you already have the power to step free.
+- id: the-tower
+  name: The Tower
+  arcana: major
+  keywords: [sudden change, truth, breakthrough]
+  message: A surprise may shake things up, but it clears away what was never solid. What remains afterwards is real, and it is yours.
+- id: the-star
+  name: The Star
+  arcana: major
+  keywords: [hope, healing, renewal]
+  message: Hope is returning. After a hard stretch, healing is quietly underway, and the universe is nudging you to keep believing.
+- id: the-moon
+  name: The Moon
+  arcana: major
+  keywords: [dreams, intuition, the unknown]
+  message: Not everything is clear yet, and that is okay. Pay attention to your dreams and feelings, because they know more than the facts show.
+- id: the-sun
+  name: The Sun
+  arcana: major
+  keywords: [joy, success, warmth]
+  message: A bright, warm energy surrounds you. Say yes, show up as yourself and let good news find you.
+- id: judgement
+  name: Judgement
+  arcana: major
+  keywords: [awakening, calling, second chance]
+  message: A wake-up call is here. Forgive the past, hear what is calling you, and step into the version of yourself you have been growing into.
+- id: the-world
+  name: The World
+  arcana: major
+  keywords: [completion, fulfilment, wholeness]
+  message: A chapter is coming full circle. Celebrate how far you have come, because a sense of completion and a new journey are both close.
+- id: ace-of-wands
+  name: Ace of Wands
+  arcana: wands
+  keywords: [spark, inspiration, potential]
+  message: A new spark of passion is lighting up. Follow the idea that excites you, because it has real fire behind it.
+- id: two-of-wands
+  name: Two of Wands
+  arcana: wands
+  keywords: [planning, vision, decisions]
+  message: The world is bigger than where you stand now. Make a bold plan, because the next step is a choice only you can make.
+- id: three-of-wands
+  name: Three of Wands
+  arcana: wands
+  keywords: [expansion, foresight, progress]
+  message: What you set in motion is starting to return. Keep looking ahead, because your ships are coming in.
+- id: four-of-wands
+  name: Four of Wands
+  arcana: wands
+  keywords: [celebration, home, milestones]
+  message: There is something to celebrate. Happy gatherings, a stable home and a well-earned milestone are around you.
+- id: five-of-wands
+  name: Five of Wands
+  arcana: wands
+  keywords: [competition, friction, growth]
+  message: A little friction is pushing you to grow. Stay true to your point of view without turning every disagreement into a battle.
+- id: six-of-wands
+  name: Six of Wands
+  arcana: wands
+  keywords: [recognition, victory, confidence]
+  message: Recognition is coming your way. Let yourself be seen and enjoy the win, because you earned it.
+- id: seven-of-wands
+  name: Seven of Wands
+  arcana: wands
+  keywords: [standing firm, courage, conviction]
+  message: Hold your ground. You are in a stronger position than you feel, so keep standing up for what matters to you.
+- id: eight-of-wands
+  name: Eight of Wands
+  arcana: wands
+  keywords: [speed, movement, news]
+  message: Things are about to move quickly. Expect messages, momentum and a sudden rush of progress.
+- id: nine-of-wands
+  name: Nine of Wands
+  arcana: wands
+  keywords: [resilience, persistence, almost there]
+  message: You are tired, but you are almost there. Your resilience has carried you this far and it will carry you to the finish.
+- id: ten-of-wands
+  name: Ten of Wands
+  arcana: wands
+  keywords: [responsibility, burden, release]
+  message: You do not have to carry everything alone. Put down what is not yours and the road becomes lighter.
+- id: page-of-wands
+  name: Page of Wands
+  arcana: wands
+  keywords: [curiosity, enthusiasm, discovery]
+  message: Curiosity is your compass today. Say yes to something new and exciting, even if you feel like a beginner.
+- id: knight-of-wands
+  name: Knight of Wands
+  arcana: wands
+  keywords: [action, passion, boldness]
+  message: Bold energy is rushing in. Act on your passion, just keep enough patience to finish what you start.
+- id: queen-of-wands
+  name: Queen of Wands
+  arcana: wands
+  keywords: [confidence, warmth, charisma]
+  message: Your confidence lights up every room. Own your warmth and your power, because people are drawn to you right now.
+- id: king-of-wands
+  name: King of Wands
+  arcana: wands
+  keywords: [vision, leadership, purpose]
+  message: Lead with your vision. You are ready to take charge of your path and inspire others along the way.
+- id: ace-of-cups
+  name: Ace of Cups
+  arcana: cups
+  keywords: [new love, emotion, overflowing]
+  message: Your heart is opening to something new. Love, kindness and emotional renewal are flowing toward you.
+- id: two-of-cups
+  name: Two of Cups
+  arcana: cups
+  keywords: [partnership, connection, attraction]
+  message: A beautiful connection is forming. Mutual respect and real attraction bring two hearts closer together.
+- id: three-of-cups
+  name: Three of Cups
+  arcana: cups
+  keywords: [friendship, celebration, joy]
+  message: Your people are your magic. Laughter, friendship and good company lift your spirit.
+- id: four-of-cups
+  name: Four of Cups
+  arcana: cups
+  keywords: [reflection, contemplation, missed chances]
+  message: Look up. While you are lost in thought, a new opportunity is quietly being offered to you.
+- id: five-of-cups
+  name: Five of Cups
+  arcana: cups
+  keywords: [loss, grief, what remains]
+  message: It is okay to feel the loss, but do not miss what is still standing behind you. Not everything is gone.
+- id: six-of-cups
+  name: Six of Cups
+  arcana: cups
+  keywords: [nostalgia, innocence, the past]
+  message: A sweet memory or someone from the past may return. Let the innocence of old joys soften your heart.
+- id: seven-of-cups
+  name: Seven of Cups
+  arcana: cups
+  keywords: [choices, dreams, imagination]
+  message: Many paths are shimmering in front of you. Dream big, then choose the one that is real, not just pretty.
+- id: eight-of-cups
+  name: Eight of Cups
+  arcana: cups
+  keywords: [walking away, seeking, growth]
+  message: Your heart is ready for more. It is brave to walk away from what no longer fulfils you.
+- id: nine-of-cups
+  name: Nine of Cups
+  arcana: cups
+  keywords: [wishes, satisfaction, gratitude]
+  message: This is known as the wish card. Something you have hoped for is closer than ever, so let yourself enjoy it.
+- id: ten-of-cups
+  name: Ten of Cups
+  arcana: cups
+  keywords: [harmony, family, happiness]
+  message: Emotional harmony is within reach. Love, family and a deep sense of belonging fill your cup.
+- id: page-of-cups
+  name: Page of Cups
+  arcana: cups
+  keywords: [sweet surprise, creativity, feelings]
+  message: A sweet surprise or tender message is on its way. Stay open-hearted and a little playful.
+- id: knight-of-cups
+  name: Knight of Cups
+  arcana: cups
+  keywords: [romance, charm, invitation]
+  message: Romance and invitations are arriving. Follow your heart, and let beauty lead the way.
+- id: queen-of-cups
+  name: Queen of Cups
+  arcana: cups
+  keywords: [compassion, intuition, care]
+  message: Your empathy is a gift. Trust your feelings and give yourself the same care you give everyone else.
+- id: king-of-cups
+  name: King of Cups
+  arcana: cups
+  keywords: [calm, balance, emotional wisdom]
+  message: Stay calm in the waves. Emotional balance and a steady heart will guide you through anything.
+- id: ace-of-swords
+  name: Ace of Swords
+  arcana: swords
+  keywords: [clarity, truth, breakthrough]
+  message: A moment of clarity cuts through the fog. The truth is coming into focus, and it sets you free.
+- id: two-of-swords
+  name: Two of Swords
+  arcana: swords
+  keywords: [decision, stalemate, inner truth]
+  message: You are weighing two paths. Take off the blindfold and let your inner truth make the choice.
+- id: three-of-swords
+  name: Three of Swords
+  arcana: swords
+  keywords: [heartache, release, healing]
+  message: An old hurt is asking to be felt so it can finally heal. Tears are a way of letting go, not a sign of weakness.
+- id: four-of-swords
+  name: Four of Swords
+  arcana: swords
+  keywords: [rest, recovery, stillness]
+  message: Rest is part of the plan. Recharge your mind, because your next move will be clearer after a pause.
+- id: five-of-swords
+  name: Five of Swords
+  arcana: swords
+  keywords: [conflict, ego, choosing peace]
+  message: Not every battle is worth winning. Choose peace over pride and walk away lighter.
+- id: six-of-swords
+  name: Six of Swords
+  arcana: swords
+  keywords: [transition, moving on, calmer waters]
+  message: You are moving toward calmer waters. Leaving the rough patch behind is already underway.
+- id: seven-of-swords
+  name: Seven of Swords
+  arcana: swords
+  keywords: [strategy, discretion, cleverness]
+  message: Be smart about your next move. Keep your plans close and trust your instinct about who is being honest.
+- id: eight-of-swords
+  name: Eight of Swords
+  arcana: swords
+  keywords: [feeling stuck, perspective, freedom]
+  message: The ties that hold you are looser than they feel. Change one thought and you will see the way out.
+- id: nine-of-swords
+  name: Nine of Swords
+  arcana: swords
+  keywords: [worry, sleepless nights, reassurance]
+  message: Your worries feel louder at night than they are by day. Most fears never come true, so be kind to your mind.
+- id: ten-of-swords
+  name: Ten of Swords
+  arcana: swords
+  keywords: [rock bottom, ending, new dawn]
+  message: The hardest part is behind you. When something truly ends, the only way left is up, and the sun is already rising.
+- id: page-of-swords
+  name: Page of Swords
+  arcana: swords
+  keywords: [curiosity, news, sharp mind]
+  message: Stay curious and ask the questions. News or a new idea will sharpen your view of the situation.
+- id: knight-of-swords
+  name: Knight of Swords
+  arcana: swords
+  keywords: [ambition, speed, determination]
+  message: You are charging forward with determination. Move fast, but think before you speak.
+- id: queen-of-swords
+  name: Queen of Swords
+  arcana: swords
+  keywords: [honesty, independence, clear boundaries]
+  message: Speak your truth clearly and kindly. Your independence and honesty protect your heart.
+- id: king-of-swords
+  name: King of Swords
+  arcana: swords
+  keywords: [logic, authority, fairness]
+  message: Clear thinking wins today. Lead with logic, fairness and the facts.
+- id: ace-of-pentacles
+  name: Ace of Pentacles
+  arcana: pentacles
+  keywords: [opportunity, prosperity, new start]
+  message: A real, solid opportunity is being offered. Plant the seed now and watch it grow into abundance.
+- id: two-of-pentacles
+  name: Two of Pentacles
+  arcana: pentacles
+  keywords: [juggling, adaptability, balance]
+  message: You are juggling a lot, and you are doing better than you think. Stay flexible and keep your balance.
+- id: three-of-pentacles
+  name: Three of Pentacles
+  arcana: pentacles
+  keywords: [teamwork, craft, recognition]
+  message: Your skills are being noticed. Working with the right people builds something lasting.
+- id: four-of-pentacles
+  name: Four of Pentacles
+  arcana: pentacles
+  keywords: [security, saving, holding on]
+  message: Security matters, but holding too tightly can block new blessings. Keep what is precious and loosen your grip on the rest.
+- id: five-of-pentacles
+  name: Five of Pentacles
+  arcana: pentacles
+  keywords: [hard times, support, light in the window]
+  message: Even in a lean season, help is nearby. Look for the warm light in the window, because you are not as alone as you feel.
+- id: six-of-pentacles
+  name: Six of Pentacles
+  arcana: pentacles
+  keywords: [generosity, giving, receiving]
+  message: What you give returns to you. Generosity and support are flowing in both directions.
+- id: seven-of-pentacles
+  name: Seven of Pentacles
+  arcana: pentacles
+  keywords: [patience, investment, growth]
+  message: Your hard work is growing, even if you cannot see it yet. Be patient, because the harvest is coming.
+- id: eight-of-pentacles
+  name: Eight of Pentacles
+  arcana: pentacles
+  keywords: [dedication, skill, mastery]
+  message: Practice is turning into mastery. Keep showing up, because steady effort is building your future.
+- id: nine-of-pentacles
+  name: Nine of Pentacles
+  arcana: pentacles
+  keywords: [independence, luxury, self-worth]
+  message: You have built something beautiful for yourself. Enjoy your independence and the rewards you earned.
+- id: ten-of-pentacles
+  name: Ten of Pentacles
+  arcana: pentacles
+  keywords: [legacy, family, lasting wealth]
+  message: Long-term security and family blessings are in view. What you build now can last for generations.
+- id: page-of-pentacles
+  name: Page of Pentacles
+  arcana: pentacles
+  keywords: [learning, ambition, new goals]
+  message: A new goal or course of study is calling. Small, steady steps will take you a long way.
+- id: knight-of-pentacles
+  name: Knight of Pentacles
+  arcana: pentacles
+  keywords: [reliability, routine, persistence]
+  message: Slow, reliable progress wins. Stick to your routine and trust the process.
+- id: queen-of-pentacles
+  name: Queen of Pentacles
+  arcana: pentacles
+  keywords: [nurturing, comfort, practicality]
+  message: Create comfort for yourself and the people you love. Practical care is a form of magic.
+- id: king-of-pentacles
+  name: King of Pentacles
+  arcana: pentacles
+  keywords: [abundance, success, security]
+  message: Abundance and stability are within your reach. Lead with generosity and make wise decisions about money.

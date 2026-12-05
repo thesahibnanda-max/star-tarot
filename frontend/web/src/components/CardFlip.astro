@@ -1,0 +1,44 @@
+---
+type Props = {
+  as?: "div" | "button";
+  class?: string;
+  style?: string;
+  label: string;
+  [key: `data-${string}`]: string | undefined;
+};
+
+const { as = "div", class: className, style, label, ...data } = Astro.props;
+const Tag = as;
+---
+
+<Tag
+  class:list={["flip-card", className]}
+  style={style}
+  aria-label={label}
+  {...(as === "button" ? { type: "button", disabled: true } : { role: "img" })}
+  {...data}
+>
+  <span class="flip-lift" data-flip-lift>
+    <span class="flip-card-inner" data-flip-inner>
+      <span class="flip-face flip-back" aria-hidden="true">
+        <svg class="card-back-art" viewBox="0 0 58 100" fill="none" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="51" height="93" rx="2.6" stroke="currentColor" stroke-width="0.5" opacity="0.75" />
+          <rect x="5.5" y="5.5" width="47" height="89" rx="1.8" stroke="currentColor" stroke-width="0.25" opacity="0.4" />
+          <circle cx="29" cy="50" r="16" stroke="currentColor" stroke-width="0.3" opacity="0.45" />
+          <circle cx="29" cy="50" r="12.5" stroke="currentColor" stroke-width="0.25" stroke-dasharray="0.6 1.4" opacity="0.6" />
+          <g stroke="currentColor" stroke-width="0.3" opacity="0.5">
+            <path d="M29 30v-4M29 70v4M9 50h4M45 50h4M14.9 35.9l2.8 2.8M43.1 35.9l-2.8 2.8M14.9 64.1l2.8-2.8M43.1 64.1l-2.8-2.8" />
+          </g>
+          <path d="M29 39.5 31.3 47.7 39.5 50l-8.2 2.3L29 60.5l-2.3-8.2L18.5 50l8.2-2.3Z" fill="currentColor" />
+          <path d="M29 13.2 29.9 16.1 32.8 17l-2.9.9-.9 2.9-.9-2.9-2.9-.9 2.9-.9Z" fill="currentColor" opacity="0.8" />
+          <path d="M29 79.2 29.9 82.1 32.8 83l-2.9.9-.9 2.9-.9-2.9-2.9-.9 2.9-.9Z" fill="currentColor" opacity="0.8" />
+          <circle cx="10" cy="10" r="0.7" fill="currentColor" opacity="0.7" />
+          <circle cx="48" cy="10" r="0.7" fill="currentColor" opacity="0.7" />
+          <circle cx="10" cy="90" r="0.7" fill="currentColor" opacity="0.7" />
+          <circle cx="48" cy="90" r="0.7" fill="currentColor" opacity="0.7" />
+        </svg>
+      </span>
+      <span class="flip-face flip-front" data-card-face></span>
+    </span>
+  </span>
+</Tag>

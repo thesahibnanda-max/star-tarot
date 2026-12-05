@@ -42,6 +42,9 @@ if (/^\d{5,20}$/.test(pixelId) && !window.fbq) {
   window.addEventListener("startarot:lead", (event) => {
     fbq("track", "Lead", { content_name: event.detail.packageLabel, value: event.detail.value, currency: "INR" });
   });
+  window.addEventListener("startarot:card-pulled", (event) => {
+    fbq("track", "ViewContent", { content_name: event.detail.cardName, content_category: "card_pull" });
+  });
 }
 
 export {};

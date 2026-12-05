@@ -19,7 +19,7 @@ func TestLoad_RealEmbeddedContentIsValid(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, "Star Tarot", got.BrandName)
-	assert.Len(t, got.USPs, 4)
+	assert.Len(t, got.USPs, 6)
 	assert.Equal(t, []string{"first_time", "single", "triple", "five"}, packageIDs(got))
 	assert.Equal(t, []int{99, 149, 349, 499}, packagePrices(got))
 	assert.Equal(t, []int{1, 1, 3, 5}, packageQuestions(got))

@@ -23,6 +23,7 @@ func distFS() fstest.MapFS {
 		"favicon.svg":              {Data: []byte("<svg></svg>")},
 		"testimonials/one.webp":    {Data: []byte("RIFF....WEBP")},
 		"robots":                   {Data: []byte("User-agent: *")},
+		"deck.json":                {Data: []byte("[]")},
 		".gitkeep":                 {Data: []byte("")},
 		"_astro/.secret/notes.txt": {Data: []byte("hidden")},
 	}
@@ -61,6 +62,7 @@ func TestServeHTTP_Routes(t *testing.T) {
 		{"/favicon.svg", "<svg></svg>", "image/svg+xml", assetCache},
 		{"/testimonials/one.webp", "RIFF....WEBP", "image/webp", assetCache},
 		{"/robots", "User-agent: *", "text/plain; charset=utf-8", assetCache},
+		{"/deck.json", "[]", "application/json", htmlCache},
 	}
 
 	for _, tc := range tests {

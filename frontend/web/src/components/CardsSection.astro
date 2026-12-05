@@ -1,0 +1,93 @@
+---
+import { formatPrice, site } from "../lib/site";
+import { pilePose, poseTransform, pullCardCount } from "../scripts/card-motion";
+import CardFlip from "./CardFlip.astro";
+import SectionHeading from "./SectionHeading.astro";
+import Starfield from "./Starfield.astro";
+
+const offer = site.packages.find((pkg) => pkg.first_time_only) ?? site.packages[0];
+const reader = site.reader_name.trim();
+const freshLine = reader
+  ? `${reader} reads it fresh: no names, no background, no context. Just your question and the cards.`
+  : "Every reading starts fresh: no names, no background, no context. Just your question and the cards.";
+const positions = Array.from({ length: pullCardCount }, (_, index) => index);
+---
+
+<section id="cards" class="relative isolate overflow-hidden bg-night-deep px-5 py-16 text-cream sm:px-8 sm:py-24" aria-labelledby="cards-title" data-cards>
+  <Starfield count={40} seed={21} />
+  <div class="relative mx-auto max-w-3xl">
+    <SectionHeading tone="dark" eyebrow="Free · no sign-up" title="What do the cards say today?" id="cards-title" />
+
+    <article class="daily-ticket mt-10 sm:mt-12" aria-labelledby="daily-name">
+      <div class="flex items-baseline justify-between gap-3 border-b border-gold/15 pb-3">
+        <p class="eyebrow text-gold">Today's card</p>
+        <p class="text-xs font-medium tracking-wide text-cream/55" data-daily-date></p>
+      </div>
+      <div class="mt-5 grid grid-cols-[auto_1fr] items-center gap-5 sm:gap-8">
+        <CardFlip class="w-[7.25rem] sm:w-40" label="Today's card, face down" data-daily-card />
+        <div class="relative min-h-[12.5rem] sm:min-h-[17rem]">
+          <div class="absolute inset-0 flex flex-col justify-center gap-3" aria-hidden="true" data-daily-skeleton>
+            <span class="h-7 w-4/5 rounded-full bg-white/[0.07]"></span>
+            <span class="mt-2 h-3 w-full rounded-full bg-white/[0.05]"></span>
+            <span class="h-3 w-11/12 rounded-full bg-white/[0.05]"></span>
+            <span class="h-3 w-full rounded-full bg-white/[0.05]"></span>
+            <span class="h-3 w-2/3 rounded-full bg-white/[0.05]"></span>
+          </div>
+          <div class="flex min-h-[inherit] flex-col justify-center opacity-0" data-daily-text>
+            <h3 id="daily-name" class="text-[1.75rem] leading-[1.1] font-semibold text-cream sm:text-4xl" data-daily-name>Turning it over…</h3>
+            <p class="mt-3 text-[0.95rem] leading-relaxed text-cream/75 sm:text-base" data-daily-message>Everyone who visits today sees the same card.</p>
+          </div>
+        </div>
+      </div>
+      <ul class="keyword-line mt-5 min-h-4 justify-center border-t border-gold/15 pt-4 opacity-0" data-daily-keywords></ul>
+    </article>
+
+    <div class="mt-16 text-center sm:mt-20" data-pull data-hides-sticky-bar>
+      <h3 class="text-[2rem] leading-tight font-semibold text-cream sm:text-5xl">Now pull one just for you</h3>
+      <p class="mx-auto mt-2 max-w-sm text-cream/70" data-pull-hint>Hold your question in your mind, then shuffle.</p>
+
+      <div class="pull-stage mx-auto mt-6" data-pull-cards data-state="idle">
+        <span class="pull-halo" aria-hidden="true"></span>
+        {
+          positions.map((index) => (
+            <CardFlip
+              as="button"
+              class="pull-card"
+              style={`transform: ${poseTransform(pilePose(index))}; z-index: ${index + 1}`}
+              label={`Card ${index + 1} of ${pullCardCount}, face down`}
+              data-pull-card={String(index + 1)}
+            />
+          ))
+        }
+      </div>
+
+      <div class="mt-6 flex justify-center" data-shuffle-row>
+        <button type="button" class="btn-gold min-w-56 text-lg disabled:opacity-70" data-shuffle disabled>Shuffle the deck <span aria-hidden="true">✦</span></button>
+      </div>
+
+      <div class="mx-auto mt-6 max-w-md" data-pull-result hidden>
+        <p class="eyebrow text-gold" data-reveal>Your card</p>
+        <h4 class="mt-2 font-display text-4xl font-semibold text-cream" data-pull-name data-reveal></h4>
+        <ul class="keyword-line mt-2.5 justify-center" data-pull-keywords data-reveal></ul>
+        <p class="mt-3 text-[1.05rem] leading-relaxed text-cream/80" data-pull-message data-reveal></p>
+
+        <div class="mt-8 rounded-[1.75rem] bg-cream p-6 text-left text-ink shadow-glow sm:p-8" data-reveal>
+          <p class="font-display text-[1.7rem] leading-tight font-semibold text-night">A single card only shows the surface.</p>
+          <p class="mt-2.5 leading-relaxed text-muted">The real answer lives in your question. {freshLine}</p>
+          <button type="button" class="btn-gold mt-6 w-full text-lg" data-open-booking data-choose-package={offer?.id}>
+            Ask your question{offer && ` · ${formatPrice(offer.price)}`} <span aria-hidden="true">✦</span>
+          </button>
+          <button type="button" class="mt-4 w-full text-center text-sm font-semibold text-gold-deep underline underline-offset-4" data-share hidden>Share my card</button>
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-cards-status></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCards } from "../scripts/cards";
+
+  initCards();
+</script>

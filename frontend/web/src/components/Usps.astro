@@ -6,10 +6,10 @@ import SectionHeading from "./SectionHeading.astro";
 
 <section id="why" class="px-5 py-20 sm:px-8 sm:py-28" aria-labelledby="why-title">
   <SectionHeading eyebrow={`Why ${site.brand_name}`} title="A reading that actually feels like yours" id="why-title" />
-  <ul class="mx-auto mt-10 grid max-w-6xl gap-4 sm:mt-12 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
+  <ul class="mx-auto mt-10 grid max-w-6xl gap-4 sm:mt-12 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {
       site.usps.map((usp, index) => (
-        <li class:list={["group relative flex gap-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-ink/5 transition duration-300 hover:-translate-y-1 sm:block sm:p-7", index % 2 === 1 && "lg:translate-y-6 lg:hover:translate-y-5"]}>
+        <li class:list={["group relative flex gap-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-ink/5 transition duration-300 hover:-translate-y-1 sm:block sm:p-7", index % 3 === 1 && "lg:translate-y-6 lg:hover:translate-y-5"]}>
           <div class="grid size-12 shrink-0 place-items-center rounded-2xl bg-night text-gold shadow-glow sm:size-14">
             <Icon name={usp.icon} class="size-6 sm:size-7" />
           </div>

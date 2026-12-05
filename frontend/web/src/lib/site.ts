@@ -38,7 +38,7 @@ export const siteSchema = z.object({
   }),
   usps: z.array(
     z.object({
-      icon: z.enum(["voice", "cards", "target", "lock", "star", "moon"]),
+      icon: z.enum(["voice", "cards", "target", "lock", "star", "moon", "heart", "listen"]),
       title: z.string().min(1),
       text: z.string().min(1),
     }),
