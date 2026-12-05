@@ -153,7 +153,7 @@ describe("interpretResponse", () => {
       kind: "daily_limit",
     });
     expect(interpretResponse(502, { error: "upstream_unavailable" }, null)).toEqual({ kind: "unavailable" });
-    expect(interpretResponse(503, { error: "mail_unavailable" }, null)).toEqual({ kind: "unavailable" });
+    expect(interpretResponse(503, { error: "storage_unavailable" }, null)).toEqual({ kind: "unavailable" });
   });
 
   it("reads the retry time from the body, then the header, then defaults", () => {

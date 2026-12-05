@@ -15,30 +15,36 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/thesahibnanda-max/star-tarot/backend/contact/package/booking"
-	"github.com/thesahibnanda-max/star-tarot/backend/shared/mailer"
+	"github.com/thesahibnanda-max/star-tarot/backend/enquiry/package/repository/enquiry"
 	"github.com/thesahibnanda-max/star-tarot/backend/shared/ratelimit"
 	"github.com/thesahibnanda-max/star-tarot/backend/shared/utils"
 	"github.com/thesahibnanda-max/star-tarot/backend/site/package/content"
 )
 
-type fakeSender struct {
-	mu        sync.Mutex
-	sent      [][]mailer.Message
-	ownerErr  error
-	clientErr error
+type fakeSaver struct {
+	mu       sync.Mutex
+	saved    []enquiry.Enquiry
+	err      error
+	deadline time.Duration
 }
 
-func (f *fakeSender) Send(_ context.Context, messages ...mailer.Message) []error {
+func (f *fakeSaver) Save(ctx context.Context, e enquiry.Enquiry) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.sent = append(f.sent, messages)
-	return []error{f.ownerErr, f.clientErr}
+	if deadline, ok := ctx.Deadline(); ok {
+		f.deadline = time.Until(deadline)
+	}
+	if f.err != nil {
+		return "", f.err
+	}
+	f.saved = append(f.saved, e)
+	return enquiry.MongoStore, nil
 }
 
-func (f *fakeSender) Calls() [][]mailer.Message {
+func (f *fakeSaver) Calls() []enquiry.Enquiry {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return append([][]mailer.Message(nil), f.sent...)
+	return append([]enquiry.Enquiry(nil), f.saved...)
 }
 
 type limits struct {
@@ -68,11 +74,11 @@ func newLimiter(t *testing.T, l limits) *ratelimit.Limiter {
 	return limiter
 }
 
-func newHandler(t *testing.T, sender mailer.Sender, l limits) *Handler {
+func newHandler(t *testing.T, saver enquiry.Saver, l limits) *Handler {
 	t.Helper()
 	site, err := content.Load()
 	require.NoError(t, err)
-	h, err := New(Config{OwnerEmail: "owner@example.com", BodyLimitBytes: 32768}, site, newLimiter(t, l), sender, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	h, err := New(Config{BodyLimitBytes: 32768, SaveTimeout: 10 * time.Second}, site, newLimiter(t, l), saver, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	require.NoError(t, err)
 	h.now = func() time.Time { return time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC) }
 	return h
@@ -126,41 +132,84 @@ func TestNew_Validation(t *testing.T) {
 	require.NoError(t, err)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	_, err = New(Config{OwnerEmail: "bad", BodyLimitBytes: 32768}, site, newLimiter(t, defaultLimits()), &fakeSender{}, logger)
+	_, err = New(Config{BodyLimitBytes: 32768}, site, newLimiter(t, defaultLimits()), &fakeSaver{}, logger)
 	assert.ErrorContains(t, err, "contact:")
 
 	partial, err := ratelimit.New(ratelimit.Config{CacheSize: 10, TTL: time.Hour, Rules: map[string]ratelimit.Rule{
 		GroupAttempts: {Requests: 1, Per: time.Hour, Burst: 1},
 	}})
 	require.NoError(t, err)
-	_, err = New(Config{OwnerEmail: "owner@example.com", BodyLimitBytes: 32768}, site, partial, &fakeSender{}, logger)
+	_, err = New(Config{BodyLimitBytes: 32768, SaveTimeout: time.Second}, site, partial, &fakeSaver{}, logger)
 	assert.ErrorContains(t, err, "missing rules: contact_email, contact_global, contact_ip_sends")
 }
 
 func TestServeHTTP_Success(t *testing.T) {
 	t.Parallel()
 
-	sender := &fakeSender{}
-	w := post(newHandler(t, sender, defaultLimits()), validBody(t), "application/json; charset=utf-8", "")
+	saver := &fakeSaver{}
+	age := 31
+	body := bodyFor(t, func(r *booking.Request) {
+		r.PackageID = "triple"
+		r.ReadingType = "career"
+		r.Language = "hindi"
+		r.Questions = []string{"  Will I get the job?  ", "Should I move cities?", "What is blocking me?"}
+		r.Name = " Asha "
+		r.Age = &age
+		r.Email = " Client@Example.com "
+		r.Phone = "+91 98765 43210"
+		r.Details = "Born in March"
+	})
+	w := post(newHandler(t, saver, defaultLimits()), body, "application/json; charset=utf-8", "198.51.100.7:1234")
 
 	assert.Equal(t, http.StatusOK, w.Code)
-	assert.JSONEq(t, `{"status":"sent"}`, w.Body.String())
+	assert.JSONEq(t, `{"status":"received"}`, w.Body.String())
 	assert.Equal(t, "no-store", w.Header().Get("Cache-Control"))
 	assert.Contains(t, w.Header().Get("Content-Type"), "application/json")
 
-	calls := sender.Calls()
+	calls := saver.Calls()
 	require.Len(t, calls, 1)
-	require.Len(t, calls[0], 2)
-	assert.Equal(t, "owner@example.com", calls[0][0].To)
-	assert.Equal(t, "client@example.com", calls[0][0].ReplyTo)
-	assert.Equal(t, "client@example.com", calls[0][1].To)
+	saved := calls[0]
+	assert.Len(t, saved.ID, 26, "a ULID")
+	assert.Equal(t, time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC), saved.ReceivedAt)
+	assert.Equal(t, enquiry.Enquiry{
+		ID:             saved.ID,
+		ReceivedAt:     saved.ReceivedAt,
+		PackageID:      "triple",
+		PackageLabel:   "3 questions",
+		Price:          349,
+		FirstTimeOffer: false,
+		ReadingType:    "Career",
+		Language:       "Hindi",
+		Questions:      []string{"Will I get the job?", "Should I move cities?", "What is blocking me?"},
+		Name:           "Asha",
+		Age:            &age,
+		Email:          "client@example.com",
+		Phone:          "+91 98765 43210",
+		Details:        "Born in March",
+		ClientIP:       "198.51.100.7",
+	}, saved)
+	assert.InDelta(t, (10 * time.Second).Seconds(), saver.deadline.Seconds(), 1, "save gets the configured timeout")
+}
+
+func TestServeHTTP_EveryEnquiryGetsItsOwnID(t *testing.T) {
+	t.Parallel()
+
+	saver := &fakeSaver{}
+	h := newHandler(t, saver, defaultLimits())
+	for _, email := range []string{"a@example.com", "b@example.com"} {
+		require.Equal(t, http.StatusOK, post(h, bodyFor(t, func(r *booking.Request) { r.Email = email }), "application/json", "").Code)
+	}
+	calls := saver.Calls()
+	require.Len(t, calls, 2)
+	assert.NotEqual(t, calls[0].ID, calls[1].ID)
+	assert.Less(t, calls[0].ID, calls[1].ID, "ids sort in arrival order")
 }
 
 func TestServeHTTP_UsesForwardedIPFromLoopbackProxy(t *testing.T) {
 	t.Parallel()
 
-	sender := &fakeSender{}
-	h := newHandler(t, sender, defaultLimits())
+	saver := &fakeSaver{}
+	h := newHandler(t, saver, defaultLimits())
 	r := httptest.NewRequest(http.MethodPost, "/api/contact", strings.NewReader(validBody(t)))
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("X-Real-IP", "203.0.113.50")
@@ -169,7 +218,7 @@ func TestServeHTTP_UsesForwardedIPFromLoopbackProxy(t *testing.T) {
 	h.ServeHTTP(w, r)
 
 	require.Equal(t, http.StatusOK, w.Code)
-	assert.Contains(t, sender.Calls()[0][0].Text, "203.0.113.50")
+	assert.Equal(t, "203.0.113.50", saver.Calls()[0].ClientIP)
 }
 
 func TestServeHTTP_RequestErrors(t *testing.T) {
@@ -192,11 +241,11 @@ func TestServeHTTP_RequestErrors(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			sender := &fakeSender{}
-			w := post(newHandler(t, sender, defaultLimits()), tc.body, tc.contentType, "")
+			saver := &fakeSaver{}
+			w := post(newHandler(t, saver, defaultLimits()), tc.body, tc.contentType, "")
 			assert.Equal(t, tc.status, w.Code)
 			assert.Equal(t, tc.code, decodeError(t, w).Error)
-			assert.Empty(t, sender.Calls())
+			assert.Empty(t, saver.Calls())
 		})
 	}
 }
@@ -204,22 +253,22 @@ func TestServeHTTP_RequestErrors(t *testing.T) {
 func TestServeHTTP_ValidationErrorsReturnFieldCodes(t *testing.T) {
 	t.Parallel()
 
-	sender := &fakeSender{}
+	saver := &fakeSaver{}
 	body := bodyFor(t, func(r *booking.Request) {
 		r.PackageID = "triple"
 		r.Email = "nope"
 	})
-	w := post(newHandler(t, sender, defaultLimits()), body, "application/json", "")
+	w := post(newHandler(t, saver, defaultLimits()), body, "application/json", "")
 
 	require.Equal(t, http.StatusBadRequest, w.Code)
 	response := decodeError(t, w)
 	assert.Equal(t, "invalid_request", response.Error)
 	assert.Equal(t, "wrong_count", response.Fields["questions"])
 	assert.Equal(t, "invalid_email", response.Fields["email"])
-	assert.Empty(t, sender.Calls())
+	assert.Empty(t, saver.Calls())
 }
 
-func TestServeHTTP_BotsGetFakeSuccessAndNothingIsSent(t *testing.T) {
+func TestServeHTTP_BotsGetFakeSuccessAndNothingIsSaved(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -234,11 +283,11 @@ func TestServeHTTP_BotsGetFakeSuccessAndNothingIsSent(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			sender := &fakeSender{}
-			w := post(newHandler(t, sender, defaultLimits()), bodyFor(t, tc.mutate), "application/json", "")
+			saver := &fakeSaver{}
+			w := post(newHandler(t, saver, defaultLimits()), bodyFor(t, tc.mutate), "application/json", "")
 			assert.Equal(t, http.StatusOK, w.Code)
-			assert.JSONEq(t, `{"status":"sent"}`, w.Body.String())
-			assert.Empty(t, sender.Calls())
+			assert.JSONEq(t, `{"status":"received"}`, w.Body.String())
+			assert.Empty(t, saver.Calls())
 		})
 	}
 }
@@ -248,8 +297,8 @@ func TestServeHTTP_AttemptLimitCountsInvalidRequests(t *testing.T) {
 
 	l := defaultLimits()
 	l.attempts = 2
-	sender := &fakeSender{}
-	h := newHandler(t, sender, l)
+	saver := &fakeSaver{}
+	h := newHandler(t, saver, l)
 
 	for i := 0; i < 2; i++ {
 		w := post(h, `{"broken":`, "application/json", "")
@@ -262,7 +311,7 @@ func TestServeHTTP_AttemptLimitCountsInvalidRequests(t *testing.T) {
 	assert.Equal(t, "rate_limited", response.Error)
 	assert.Equal(t, 1800, response.RetryAfterSeconds)
 	assert.Equal(t, "1800", w.Header().Get("Retry-After"))
-	assert.Empty(t, sender.Calls())
+	assert.Empty(t, saver.Calls())
 
 	other := post(h, validBody(t), "application/json", "198.51.100.1:5000")
 	assert.Equal(t, http.StatusOK, other.Code, "another ip is unaffected")
@@ -271,8 +320,8 @@ func TestServeHTTP_AttemptLimitCountsInvalidRequests(t *testing.T) {
 func TestServeHTTP_SendLimitPerIP(t *testing.T) {
 	t.Parallel()
 
-	sender := &fakeSender{}
-	h := newHandler(t, sender, defaultLimits())
+	saver := &fakeSaver{}
+	h := newHandler(t, saver, defaultLimits())
 
 	for i, email := range []string{"a@example.com", "b@example.com", "c@example.com"} {
 		w := post(h, bodyFor(t, func(r *booking.Request) { r.Email = email }), "application/json", "")
@@ -282,14 +331,14 @@ func TestServeHTTP_SendLimitPerIP(t *testing.T) {
 	w := post(h, bodyFor(t, func(r *booking.Request) { r.Email = "d@example.com" }), "application/json", "")
 	require.Equal(t, http.StatusTooManyRequests, w.Code)
 	assert.Equal(t, "rate_limited", decodeError(t, w).Error)
-	assert.Len(t, sender.Calls(), 3)
+	assert.Len(t, saver.Calls(), 3)
 }
 
 func TestServeHTTP_SendLimitPerEmailAcrossIPs(t *testing.T) {
 	t.Parallel()
 
-	sender := &fakeSender{}
-	h := newHandler(t, sender, defaultLimits())
+	saver := &fakeSaver{}
+	h := newHandler(t, saver, defaultLimits())
 
 	for i, ip := range []string{"198.51.100.1:1", "198.51.100.2:1"} {
 		w := post(h, validBody(t), "application/json", ip)
@@ -307,8 +356,8 @@ func TestServeHTTP_GlobalDailyLimit(t *testing.T) {
 
 	l := defaultLimits()
 	l.global = 1
-	sender := &fakeSender{}
-	h := newHandler(t, sender, l)
+	saver := &fakeSaver{}
+	h := newHandler(t, saver, l)
 
 	require.Equal(t, http.StatusOK, post(h, validBody(t), "application/json", "198.51.100.1:1").Code)
 
@@ -322,8 +371,8 @@ func TestServeHTTP_RejectedSendRefundsOtherBuckets(t *testing.T) {
 
 	l := defaultLimits()
 	l.email = 1
-	sender := &fakeSender{}
-	h := newHandler(t, sender, l)
+	saver := &fakeSaver{}
+	h := newHandler(t, saver, l)
 
 	require.Equal(t, http.StatusOK, post(h, validBody(t), "application/json", "").Code)
 	require.Equal(t, http.StatusTooManyRequests, post(h, validBody(t), "application/json", "").Code)
@@ -335,35 +384,29 @@ func TestServeHTTP_RejectedSendRefundsOtherBuckets(t *testing.T) {
 	}
 }
 
-func TestServeHTTP_OwnerEmailFailureIs503(t *testing.T) {
+func TestServeHTTP_StorageFailureIs503(t *testing.T) {
 	t.Parallel()
 
-	sender := &fakeSender{ownerErr: errors.New("smtp down")}
-	w := post(newHandler(t, sender, defaultLimits()), validBody(t), "application/json", "")
+	saver := &fakeSaver{err: errors.New("every store is down")}
+	w := post(newHandler(t, saver, defaultLimits()), validBody(t), "application/json", "")
 
 	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
-	assert.Equal(t, "mail_unavailable", decodeError(t, w).Error)
+	assert.Equal(t, "storage_unavailable", decodeError(t, w).Error)
+	assert.Empty(t, saver.Calls())
 }
 
-func TestServeHTTP_ConfirmationFailureStillSucceeds(t *testing.T) {
+func TestServeHTTP_FirstTimeOfferIsFlagged(t *testing.T) {
 	t.Parallel()
 
-	sender := &fakeSender{clientErr: errors.New("mailbox full")}
-	w := post(newHandler(t, sender, defaultLimits()), validBody(t), "application/json", "")
-
-	assert.Equal(t, http.StatusOK, w.Code)
-	assert.JSONEq(t, `{"status":"sent"}`, w.Body.String())
-}
-
-func TestServeHTTP_FirstTimeOfferSubject(t *testing.T) {
-	t.Parallel()
-
-	sender := &fakeSender{}
+	saver := &fakeSaver{}
 	body := bodyFor(t, func(r *booking.Request) { r.PackageID = "first_time" })
-	w := post(newHandler(t, sender, defaultLimits()), body, "application/json", "")
+	w := post(newHandler(t, saver, defaultLimits()), body, "application/json", "")
 
 	require.Equal(t, http.StatusOK, w.Code)
-	assert.True(t, strings.HasPrefix(sender.Calls()[0][0].Subject, "[FIRST-TIME OFFER CLAIMED]"))
+	saved := saver.Calls()[0]
+	assert.True(t, saved.FirstTimeOffer)
+	assert.Equal(t, 119, saved.Price)
+	assert.Nil(t, saved.Age)
 }
 
 func TestWriteJSON_EncodeFailure(t *testing.T) {

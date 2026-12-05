@@ -2,13 +2,13 @@ brand_name: Star Tarot
 reader_name: Tina
 tagline: Voice-note tarot readings that feel truly personal
 promise: Ask what is on your heart and receive a real voice-note reading in your language. No AI-written text. No prying questions.
-hero_badge: First question ₹99
+hero_badge: First question ₹119
 reply_time_promise: within 24 hours
 currency_symbol: ₹
 
 seo:
   title: Star Tarot · Personal voice-note tarot readings in English, Hindi & more
-  description: Accurate tarot readings sent as personal voice notes in English, Hindi, Bengali, Punjabi or Telugu. Rider-Waite, zodiac, Hindu god and oracle cards. First question ₹99.
+  description: Accurate tarot readings sent as personal voice notes in English, Hindi, Bengali, Punjabi or Telugu. Rider-Waite, zodiac, Hindu god and oracle cards. First question ₹119.
   site_url: ""
   og_image: ""
 
@@ -44,14 +44,14 @@ packages:
   - id: first_time
     label: First reading
     questions: 1
-    price: 99
+    price: 119
     first_time_only: true
     badge: New here
     highlight: true
   - id: single
     label: 1 question
     questions: 1
-    price: 149
+    price: 169
     first_time_only: false
     badge: ""
     highlight: false
@@ -124,7 +124,7 @@ testimonials:
 
 contact:
   email: tinaforwriting@gmail.com
-  linkedin: ""
+  linkedin: https://www.linkedin.com/in/the-tina-ghosh/
   instagram: ""
   reddit: ""
   whatsapp: ""
@@ -136,11 +136,11 @@ legal:
     - heading: What we collect
       body: When you book a reading we receive the details you type into the form - your email address, your questions, the package, reading type and language you choose, and anything optional you add such as your name, age, phone number or extra details. We also see basic technical information such as your IP address, used only to stop abuse.
     - heading: How we use it
-      body: We use your details only to reply to you, arrange payment and send your reading. Your request is delivered to us by email and we send you one confirmation email. We do not sell or share your details with anyone.
+      body: We use your details only to reply to you, arrange payment and send your reading. Your request is stored securely on our side until it reaches Tina, and no automatic emails are sent to you. We do not sell or share your details with anyone.
     - heading: Advertising cookies
       body: If enabled, this site uses the Meta Pixel to measure which of our ads bring visitors and bookings. Meta may set cookies and receive information about your visit under its own privacy policy. You can block these cookies in your browser settings.
     - heading: How long we keep it
-      body: Booking emails are kept only as long as needed to complete your reading and answer follow-up questions. The website itself does not store your booking in a database.
+      body: The website keeps your request in its database only until it has been delivered to Tina, usually within minutes, and then deletes it. After that, your details are kept only as long as needed to complete your reading and answer follow-up questions.
     - heading: Your choices
       body: You can ask us to delete your messages or correct your details at any time by replying to any email from us.
   disclaimer:

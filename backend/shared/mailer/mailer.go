@@ -1,6 +1,7 @@
 package mailer
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -27,12 +28,19 @@ type Config struct {
 	Senders  []Account     `json:"senders" yaml:"senders" validate:"required,min=1,max=10,unique=Email,dive"`
 }
 
+type Attachment struct {
+	Filename    string `json:"filename" yaml:"filename"`
+	ContentType string `json:"content_type" yaml:"content_type"`
+	Data        []byte `json:"data" yaml:"data"`
+}
+
 type Message struct {
-	To      string `json:"to" yaml:"to"`
-	ReplyTo string `json:"reply_to" yaml:"reply_to"`
-	Subject string `json:"subject" yaml:"subject"`
-	Text    string `json:"text" yaml:"text"`
-	HTML    string `json:"html" yaml:"html"`
+	To          string       `json:"to" yaml:"to"`
+	ReplyTo     string       `json:"reply_to" yaml:"reply_to"`
+	Subject     string       `json:"subject" yaml:"subject"`
+	Text        string       `json:"text" yaml:"text"`
+	HTML        string       `json:"html" yaml:"html"`
+	Attachments []Attachment `json:"attachments" yaml:"attachments"`
 }
 
 type Sender interface {
@@ -141,6 +149,9 @@ func (s *SMTPSender) build(account Account, message Message) (*mail.Msg, error) 
 	msg.SetBodyString(mail.TypeTextPlain, message.Text)
 	if message.HTML != "" {
 		msg.AddAlternativeString(mail.TypeTextHTML, message.HTML)
+	}
+	for _, attachment := range message.Attachments {
+		msg.AttachReadSeeker(attachment.Filename, bytes.NewReader(attachment.Data), mail.WithFileContentType(mail.ContentType(attachment.ContentType)))
 	}
 	return msg, nil
 }

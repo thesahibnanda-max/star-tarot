@@ -199,7 +199,7 @@ export function outcomeMessage(outcome: Outcome, contactEmail: string): string {
   const emailHint = contactEmail ? ` You can also email us at ${contactEmail}.` : "";
   switch (outcome.kind) {
     case "sent":
-      return "Your request is in. Please check your inbox.";
+      return "Your request is in. We will reply to you by email.";
     case "invalid":
       return "Please fix the highlighted fields and try again.";
     case "rate_limited":

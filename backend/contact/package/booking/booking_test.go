@@ -3,7 +3,6 @@ package booking
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -150,105 +149,4 @@ func TestIsLikelyBot(t *testing.T) {
 	tooFast := validRequest()
 	tooFast.ElapsedMs = 400
 	assert.True(t, IsLikelyBot(tooFast, limits))
-}
-
-func buildTestEmails(t *testing.T, request Request) (Booking, string, string, string, string, string, string) {
-	t.Helper()
-	site := loadSite(t)
-	booking, errs := Validate(request, site)
-	require.Empty(t, errs)
-
-	owner, confirmation, err := BuildEmails(booking, site, EmailMeta{
-		OwnerEmail: "owner@example.com",
-		ClientIP:   "203.0.113.7",
-		ReceivedAt: time.Date(2026, 12, 5, 10, 30, 0, 0, time.UTC),
-	})
-	require.NoError(t, err)
-
-	assert.Equal(t, "owner@example.com", owner.To)
-	assert.Equal(t, booking.Request.Email, owner.ReplyTo)
-	assert.Equal(t, booking.Request.Email, confirmation.To)
-	assert.Empty(t, confirmation.ReplyTo)
-
-	return booking, owner.Subject, owner.Text, owner.HTML, confirmation.Subject, confirmation.Text, confirmation.HTML
-}
-
-func TestBuildEmails_OwnerEmailHasEverything(t *testing.T) {
-	t.Parallel()
-
-	_, subject, text, html, _, _, _ := buildTestEmails(t, validRequest())
-
-	assert.Equal(t, "New booking: 3 questions · Career", subject)
-	for _, want := range []string{
-		"3 questions (₹349)", "Career", "Hindi",
-		"1. Will I get the new job?", "2. Should I move cities?", "3. Is my manager supportive?",
-		"riya@example.com", "+91 98765 43210", "Riya", "27", "Interview next week.",
-		"203.0.113.7", "Sat, 05 Dec 2026 10:30 UTC",
-	} {
-		assert.Contains(t, text, want)
-	}
-	assert.NotContains(t, text, "FIRST-TIME OFFER CLAIMED")
-	assert.Contains(t, html, "<li style=\"margin-bottom:6px;\">Should I move cities?</li>")
-	assert.NotContains(t, html, "FIRST-TIME OFFER CLAIMED")
-}
-
-func TestBuildEmails_OptionalFieldsShowDash(t *testing.T) {
-	t.Parallel()
-
-	request := validRequest()
-	request.Name, request.Phone, request.Details, request.Age = "", "", "", nil
-
-	_, _, text, html, _, _, _ := buildTestEmails(t, request)
-	assert.Contains(t, text, "Phone:   -")
-	assert.Contains(t, text, "Name:    -")
-	assert.Contains(t, text, "Age:     -")
-	assert.Contains(t, html, "<strong>Age:</strong> -")
-}
-
-func TestBuildEmails_FirstTimeOfferIsFlagged(t *testing.T) {
-	t.Parallel()
-
-	request := validRequest()
-	request.PackageID = "first_time"
-	request.Questions = request.Questions[:1]
-
-	_, subject, text, html, _, confirmationText, _ := buildTestEmails(t, request)
-	assert.Equal(t, "[FIRST-TIME OFFER CLAIMED] New booking: First reading · Career", subject)
-	assert.True(t, strings.HasPrefix(text, "*** FIRST-TIME OFFER CLAIMED"))
-	assert.Contains(t, html, "FIRST-TIME OFFER CLAIMED")
-	assert.Contains(t, confirmationText, "First reading (₹99)")
-}
-
-func TestBuildEmails_HTMLEscapesVisitorInput(t *testing.T) {
-	t.Parallel()
-
-	request := validRequest()
-	request.Questions[0] = `<script>alert("x")</script> will it work?`
-	request.Details = `<img src=x onerror=alert(1)>`
-
-	_, _, text, html, _, _, _ := buildTestEmails(t, request)
-	assert.NotContains(t, html, "<script>")
-	assert.NotContains(t, html, "<img src=x")
-	assert.Contains(t, html, "&lt;script&gt;")
-	assert.Contains(t, text, `<script>alert("x")</script>`, "plain text keeps the raw text")
-}
-
-func TestBuildEmails_ConfirmationNeverEchoesVisitorText(t *testing.T) {
-	t.Parallel()
-
-	request := validRequest()
-	request.Name = "Buy cheap pills at spam.example"
-	request.Questions[0] = "Visit spam.example for free money now"
-	request.Details = "spam.example spam.example"
-
-	booking, _, _, _, subject, text, html := buildTestEmails(t, request)
-	for _, body := range []string{subject, text, html} {
-		assert.NotContains(t, body, "spam.example")
-		assert.NotContains(t, body, booking.Request.Email)
-	}
-	assert.Equal(t, "We received your Star Tarot booking ✦", subject)
-	assert.Contains(t, text, "3 questions (₹349)")
-	assert.Contains(t, text, "within 24 hours")
-	assert.Contains(t, text, "voice note in Hindi")
-	assert.Contains(t, html, "Your request is in")
 }

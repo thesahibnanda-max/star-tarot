@@ -3,9 +3,15 @@ package mailer
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"errors"
 	"io"
+	"mime"
+	"mime/multipart"
 	"net"
+	netmail "net/mail"
+	"net/textproto"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -424,4 +430,60 @@ func TestSendWith_ClientCreationError(t *testing.T) {
 	sender := newLocalSender(t, account("first@gmail.com", 2525, "pw"))
 	errs := sender.sendWith(context.Background(), Account{Email: "x@gmail.com", Host: "", Port: 2525, Username: "x", Password: "y"}, []Message{{To: "a@b.co", Subject: "s", Text: "t"}}, []int{0})
 	assert.ErrorContains(t, errs[0], "create client")
+}
+
+func attachmentsOf(t *testing.T, raw string) map[string][]byte {
+	t.Helper()
+	message, err := netmail.ReadMessage(strings.NewReader(raw))
+	require.NoError(t, err)
+	found := map[string][]byte{}
+	var walk func(header textproto.MIMEHeader, body io.Reader)
+	walk = func(header textproto.MIMEHeader, body io.Reader) {
+		mediaType, params, err := mime.ParseMediaType(header.Get("Content-Type"))
+		require.NoError(t, err)
+		if strings.HasPrefix(mediaType, "multipart/") {
+			reader := multipart.NewReader(body, params["boundary"])
+			for {
+				part, err := reader.NextPart()
+				if errors.Is(err, io.EOF) {
+					return
+				}
+				require.NoError(t, err)
+				walk(part.Header, part)
+			}
+		}
+		_, dispositionParams, err := mime.ParseMediaType(header.Get("Content-Disposition"))
+		if err != nil || dispositionParams["filename"] == "" {
+			return
+		}
+		data, err := io.ReadAll(base64.NewDecoder(base64.StdEncoding, body))
+		require.NoError(t, err)
+		found[dispositionParams["filename"]] = data
+	}
+	walk(textproto.MIMEHeader(message.Header), message.Body)
+	return found
+}
+
+func TestSend_AttachmentsArriveIntactEvenAfterFailover(t *testing.T) {
+	t.Parallel()
+
+	healthy := &smtpBackend{username: "second@gmail.com", password: "pw2"}
+	sender := newLocalSender(t,
+		account("first@gmail.com", closedPort(t), "pw1"),
+		account("second@gmail.com", startSMTPServer(t, healthy), "pw2"),
+	)
+
+	csvData := []byte("\uFEFFenquiry_id,question_1\r\n01ABC,\"क्या मुझे नौकरी मिलेगी?, हाँ\"\r\n")
+	errs := sender.Send(context.Background(), Message{
+		To:          "owner@example.com",
+		Subject:     "3 new enquiries",
+		Text:        "see attached",
+		Attachments: []Attachment{{Filename: "enquiries-2026-12-05-1005.csv", ContentType: "text/csv", Data: csvData}},
+	})
+	require.NoError(t, errs[0])
+
+	received := healthy.Received()
+	require.Len(t, received, 1)
+	assert.Contains(t, received[0].Data, "text/csv")
+	assert.Equal(t, map[string][]byte{"enquiries-2026-12-05-1005.csv": csvData}, attachmentsOf(t, received[0].Data))
 }

@@ -33,6 +33,8 @@ func setSecrets(t *testing.T) {
 	t.Setenv("SMTP_SENDER_2_EMAIL", "second@gmail.com")
 	t.Setenv("SMTP_SENDER_2_USERNAME", "second@gmail.com")
 	t.Setenv("SMTP_SENDER_2_PASSWORD", "qrst uvwx yzab cdef")
+	t.Setenv("MONGO_URI", "mongodb://127.0.0.1:1")
+	t.Setenv("REDIS_URL", "redis://127.0.0.1:1")
 	t.Setenv("PORT", "0")
 }
 
@@ -58,7 +60,7 @@ func TestRun_FailsFastOnMissingSecrets(t *testing.T) {
 	t.Setenv("OWNER_EMAIL", "owner@example.com")
 
 	err := run(context.Background(), discardLogger(), filepath.Join(t.TempDir(), "none.env"))
-	assert.ErrorContains(t, err, "missing environment variables: SMTP_SENDER_1_EMAIL, SMTP_SENDER_1_PASSWORD, SMTP_SENDER_1_USERNAME, SMTP_SENDER_2_EMAIL, SMTP_SENDER_2_PASSWORD, SMTP_SENDER_2_USERNAME")
+	assert.ErrorContains(t, err, "missing environment variables: MONGO_URI, REDIS_URL, SMTP_SENDER_1_EMAIL, SMTP_SENDER_1_PASSWORD, SMTP_SENDER_1_USERNAME, SMTP_SENDER_2_EMAIL, SMTP_SENDER_2_PASSWORD, SMTP_SENDER_2_USERNAME")
 }
 
 func TestRun_FailsOnBrokenDotEnv(t *testing.T) {
@@ -118,7 +120,7 @@ func TestServe_EndToEndThroughBothServers(t *testing.T) {
 		done <- serve(ctx, discardLogger(), []server{
 			{name: "frontend", http: frontendApp.Server(), listener: frontendListener},
 			{name: "backend", http: backendApp.Server(), listener: backendListener},
-		})
+		}, backendApp)
 	}()
 
 	base := "http://" + frontendListener.Addr().String()
@@ -185,6 +187,6 @@ func TestServe_ReturnsServeErrors(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, listener.Close())
 
-	err = serve(context.Background(), discardLogger(), []server{{name: "frontend", http: &http.Server{}, listener: listener}})
+	err = serve(context.Background(), discardLogger(), []server{{name: "frontend", http: &http.Server{}, listener: listener}}, nil)
 	assert.ErrorContains(t, err, "frontend:")
 }

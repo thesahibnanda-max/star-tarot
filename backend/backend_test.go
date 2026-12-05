@@ -12,18 +12,18 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/thesahibnanda-max/star-tarot/backend/shared/mailer"
+	"github.com/thesahibnanda-max/star-tarot/backend/enquiry/package/repository/enquiry"
 	"github.com/thesahibnanda-max/star-tarot/backend/shared/ratelimit"
 	"github.com/thesahibnanda-max/star-tarot/backend/site/package/content"
 )
 
-type recordingSender struct {
+type recordingSaver struct {
 	calls int
 }
 
-func (s *recordingSender) Send(_ context.Context, messages ...mailer.Message) []error {
+func (s *recordingSaver) Save(context.Context, enquiry.Enquiry) (string, error) {
 	s.calls++
-	return make([]error, len(messages))
+	return enquiry.MongoStore, nil
 }
 
 func setSecrets(t *testing.T) {
@@ -35,6 +35,8 @@ func setSecrets(t *testing.T) {
 	t.Setenv("SMTP_SENDER_2_EMAIL", "second@gmail.com")
 	t.Setenv("SMTP_SENDER_2_USERNAME", "second@gmail.com")
 	t.Setenv("SMTP_SENDER_2_PASSWORD", "qrst uvwx yzab cdef")
+	t.Setenv("MONGO_URI", "mongodb://127.0.0.1:1")
+	t.Setenv("REDIS_URL", "redis://127.0.0.1:1")
 }
 
 func discardLogger() *slog.Logger {
@@ -47,8 +49,21 @@ func TestLoadConfig_EmbeddedConfigWithSecrets(t *testing.T) {
 	config, err := LoadConfig()
 	require.NoError(t, err)
 	assert.Equal(t, "127.0.0.1:8081", config.ListenAddr)
-	assert.Equal(t, "owner@example.com", config.Contact.OwnerEmail)
+	assert.Equal(t, "owner@example.com", config.Export.OwnerEmail)
 	assert.Equal(t, int64(32768), config.Contact.BodyLimitBytes)
+	assert.Equal(t, 10*time.Second, config.Contact.SaveTimeout)
+	assert.Equal(t, enquiry.Weights{Mongo: 90, Redis: 10}, config.Enquiries.Weights)
+	assert.Equal(t, 4*time.Second, config.Enquiries.SaveTimeout)
+	assert.Equal(t, "mongodb://127.0.0.1:1", config.Enquiries.Mongo.URI)
+	assert.Equal(t, "star_tarot", config.Enquiries.Mongo.Database)
+	assert.Equal(t, "enquiries", config.Enquiries.Mongo.Collection)
+	assert.Equal(t, "redis://127.0.0.1:1", config.Enquiries.Redis.URL)
+	assert.Equal(t, "star-tarot:enquiries", config.Enquiries.Redis.Stream)
+	assert.Equal(t, 5*time.Minute, config.Export.Interval)
+	assert.Equal(t, 3*time.Minute, config.Export.RunTimeout)
+	assert.Equal(t, 1000, config.Export.BatchSize)
+	assert.Equal(t, 4*time.Minute, config.Export.LockTTL)
+	assert.Equal(t, "Asia/Kolkata", config.Export.TimeZone)
 	require.Len(t, config.SMTP.Senders, 2)
 	assert.Equal(t, "first@gmail.com", config.SMTP.Senders[0].Email)
 	assert.Equal(t, "abcd efgh ijkl mnop", config.SMTP.Senders[0].Password)
@@ -62,13 +77,20 @@ func TestLoadConfig_EmbeddedConfigWithSecrets(t *testing.T) {
 	app, err := New(config, discardLogger())
 	require.NoError(t, err)
 	assert.Equal(t, "127.0.0.1:8081", app.Server().Addr)
+	assert.Len(t, app.repositories, 2)
+	require.NotNil(t, app.scheduler)
+
+	app.StartJobs()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	assert.NoError(t, app.Shutdown(ctx), "jobs stop and stores close even when the databases are unreachable")
 }
 
 func TestLoadConfig_NamesEveryMissingSecret(t *testing.T) {
 	t.Setenv("OWNER_EMAIL", "owner@example.com")
 
 	_, err := LoadConfig()
-	assert.EqualError(t, err, "backend config: missing environment variables: SMTP_SENDER_1_EMAIL, SMTP_SENDER_1_PASSWORD, SMTP_SENDER_1_USERNAME, SMTP_SENDER_2_EMAIL, SMTP_SENDER_2_PASSWORD, SMTP_SENDER_2_USERNAME")
+	assert.EqualError(t, err, "backend config: missing environment variables: MONGO_URI, REDIS_URL, SMTP_SENDER_1_EMAIL, SMTP_SENDER_1_PASSWORD, SMTP_SENDER_1_USERNAME, SMTP_SENDER_2_EMAIL, SMTP_SENDER_2_PASSWORD, SMTP_SENDER_2_USERNAME")
 }
 
 func TestParseConfig_Rejections(t *testing.T) {
@@ -90,6 +112,17 @@ func TestParseConfig_Rejections(t *testing.T) {
 		{"bad smtp port", [2]string{"port: 587", "port: 0"}, "port"},
 		{"same account twice", [2]string{"${SMTP_SENDER_2_EMAIL}", "${SMTP_SENDER_1_EMAIL}"}, "senders"},
 		{"bad owner email", [2]string{"owner_email: ${OWNER_EMAIL}", "owner_email: nobody"}, "owner_email"},
+		{"weights over 100", [2]string{"redis: 10", "redis: 20"}, "weights must add up to 100, got 110"},
+		{"negative weight", [2]string{"mongo: 90", "mongo: -10"}, "weights.mongo"},
+		{"bad mongo uri", [2]string{"uri: ${MONGO_URI}", "uri: postgres://x"}, "mongo.uri is not a valid"},
+		{"bad redis url", [2]string{"url: ${REDIS_URL}", "url: http://x"}, "redis.url is not a valid"},
+		{"store save timeout too long", [2]string{"save_timeout: 4s", "save_timeout: 1m"}, "save_timeout"},
+		{"no contact save timeout", [2]string{"save_timeout: 10s", "save_timeout: 0s"}, "save_timeout"},
+		{"interval too short", [2]string{"interval: 5m", "interval: 30s"}, "interval"},
+		{"lock shorter than run", [2]string{"lock_ttl: 4m", "lock_ttl: 3m"}, "lock_ttl"},
+		{"lock longer than interval", [2]string{"interval: 5m", "interval: 3m50s"}, "must not be longer than interval"},
+		{"unknown time zone", [2]string{"time_zone: Asia/Kolkata", "time_zone: Mars/Base"}, "time_zone"},
+		{"zero batch", [2]string{"batch_size: 1000", "batch_size: 0"}, "batch_size"},
 	}
 
 	for _, tc := range tests {
@@ -129,12 +162,32 @@ func TestNew_InvalidPieces(t *testing.T) {
 	assert.ErrorContains(t, err, "mailer:")
 
 	broken = config
-	broken.Contact.OwnerEmail = ""
+	broken.Contact.SaveTimeout = 0
 	_, err = New(broken, discardLogger())
 	assert.ErrorContains(t, err, "contact:")
+
+	broken = config
+	broken.Enquiries.Mongo.URI = "mongodb://"
+	_, err = New(broken, discardLogger())
+	assert.ErrorContains(t, err, "mongo uri is invalid")
+
+	broken = config
+	broken.Enquiries.Redis.URL = "redis://127.0.0.1:1/notadb"
+	_, err = New(broken, discardLogger())
+	assert.ErrorContains(t, err, "redis url is invalid")
+
+	broken = config
+	broken.Enquiries.Weights = enquiry.Weights{}
+	_, err = New(broken, discardLogger())
+	assert.ErrorContains(t, err, "weight above zero")
+
+	broken = config
+	broken.Export.BatchSize = 0
+	_, err = New(broken, discardLogger())
+	assert.ErrorContains(t, err, "export:")
 }
 
-func newTestApp(t *testing.T) (*App, *recordingSender) {
+func newTestApp(t *testing.T) (*App, *recordingSaver) {
 	t.Helper()
 	setSecrets(t)
 	config, err := LoadConfig()
@@ -143,10 +196,10 @@ func newTestApp(t *testing.T) (*App, *recordingSender) {
 	require.NoError(t, err)
 	limiter, err := ratelimit.New(config.RateLimits)
 	require.NoError(t, err)
-	sender := &recordingSender{}
-	app, err := newApp(config, site, limiter, sender, discardLogger())
+	saver := &recordingSaver{}
+	app, err := newApp(config, site, limiter, saver, discardLogger())
 	require.NoError(t, err)
-	return app, sender
+	return app, saver
 }
 
 const contactBody = `{"package_id":"single","reading_type":"love","language":"english","questions":["Will we get back together?"],"email":"client@example.com","elapsed_ms":9000}`

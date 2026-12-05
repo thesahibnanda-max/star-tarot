@@ -1,0 +1,15 @@
+{{.Count}} new {{if eq .Count 1}}enquiry{{else}}enquiries{{end}} on {{.BrandName}}{{if .FirstTimeCount}} ({{.FirstTimeCount}} claimed the first-time offer){{end}}.
+The same details are attached as {{.Filename}}.
+{{range .Items}}
+------------------------------------------------------------
+{{.Number}}. {{.Package}} ({{$.CurrencySymbol}}{{.Price}}){{if .FirstTime}} · FIRST-TIME OFFER{{end}}
+Received: {{.ReceivedAt}}
+Reading: {{.ReadingType}} · {{.Language}}
+Email: {{.Email}}
+Phone: {{or .Phone "-"}}
+Name: {{or .Name "-"}}
+Age: {{or .Age "-"}}
+{{range $i, $q := .Questions}}Question {{inc $i}}: {{$q}}
+{{end}}Details: {{or .Details "-"}}
+Enquiry ID: {{.ID}}
+{{end}}

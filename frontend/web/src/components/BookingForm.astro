@@ -138,9 +138,9 @@ const config = JSON.stringify({
         </div>
         <h3 class="mt-6 text-4xl font-semibold text-night">Your request is in</h3>
         <p class="mx-auto mt-3 max-w-md leading-relaxed text-muted">
-          Thank you. We have emailed you a confirmation. We will reply <strong class="text-ink">{site.reply_time_promise}</strong> with simple payment details.
+          Thank you, {site.reader_name.trim() || "we"} {site.reader_name.trim() ? "has" : "have"} your question. You will get a reply by email <strong class="text-ink">{site.reply_time_promise}</strong> with simple payment details.
         </p>
-        <p class="mt-2 text-sm text-muted">Can't see it? Check your spam or promotions folder.</p>
+        <p class="mt-2 text-sm text-muted">Can't see our reply? Check your spam or promotions folder.</p>
         <button type="button" class="mt-8 inline-flex min-h-12 items-center justify-center rounded-full border border-night/20 px-6 font-semibold text-night transition hover:bg-night hover:text-cream" data-reset>
           Book another reading
         </button>

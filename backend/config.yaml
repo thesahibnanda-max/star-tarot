@@ -1,8 +1,8 @@
 listen_addr: 127.0.0.1:8081
 
 contact:
-  owner_email: ${OWNER_EMAIL}
   body_limit_bytes: 32768
+  save_timeout: 10s
 
 rate_limits:
   cache_size: 50000
@@ -27,3 +27,25 @@ smtp:
       port: 587
       username: ${SMTP_SENDER_2_USERNAME}
       password: ${SMTP_SENDER_2_PASSWORD}
+
+enquiries:
+  weights:
+    mongo: 90
+    redis: 10
+  save_timeout: 4s
+  mongo:
+    uri: ${MONGO_URI}
+    database: star_tarot
+    collection: enquiries
+  redis:
+    url: ${REDIS_URL}
+    stream: star-tarot:enquiries
+
+export:
+  owner_email: ${OWNER_EMAIL}
+  interval: 5m
+  run_timeout: 3m
+  batch_size: 1000
+  lock_key: star-tarot:export-lock
+  lock_ttl: 4m
+  time_zone: Asia/Kolkata

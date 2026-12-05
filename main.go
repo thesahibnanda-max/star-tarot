@@ -13,6 +13,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 
 	"github.com/joho/godotenv"
 	"github.com/samber/lo"
@@ -23,6 +24,11 @@ import (
 )
 
 const shutdownTimeout = 15 * time.Second
+
+type jobs interface {
+	StartJobs()
+	Shutdown(ctx context.Context) error
+}
 
 type server struct {
 	name     string
@@ -75,9 +81,9 @@ func run(ctx context.Context, logger *slog.Logger, envFile string) error {
 
 	servers, err := listen(backendApp.Server(), frontendApp.Server())
 	if err != nil {
-		return err
+		return errors.Join(err, backendApp.Shutdown(context.Background()))
 	}
-	return serve(ctx, logger, servers)
+	return serve(ctx, logger, servers, backendApp)
 }
 
 func loadDotEnv(path string) error {
@@ -103,8 +109,11 @@ func listen(backendServer, frontendServer *http.Server) ([]server, error) {
 	}, nil
 }
 
-func serve(ctx context.Context, logger *slog.Logger, servers []server) error {
+func serve(ctx context.Context, logger *slog.Logger, servers []server, background jobs) error {
 	group, groupCtx := errgroup.WithContext(ctx)
+	if background != nil {
+		background.StartJobs()
+	}
 
 	for _, s := range servers {
 		group.Go(func() error {
@@ -121,9 +130,13 @@ func serve(ctx context.Context, logger *slog.Logger, servers []server) error {
 		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
 		defer cancel()
 		logger.Info("shutting down")
-		return errors.Join(lo.Map(servers, func(s server, _ int) error {
+		errs := lo.Map(servers, func(s server, _ int) error {
 			return s.http.Shutdown(shutdownCtx)
-		})...)
+		})
+		if background != nil {
+			errs = append(errs, background.Shutdown(shutdownCtx))
+		}
+		return errors.Join(errs...)
 	})
 
 	return group.Wait()

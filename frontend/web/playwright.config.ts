@@ -26,6 +26,8 @@ export default defineConfig({
     env: {
       PORT: String(port),
       OWNER_EMAIL: "owner@example.com",
+      MONGO_URI: "mongodb://127.0.0.1:1",
+      REDIS_URL: "redis://127.0.0.1:1",
       SMTP_SENDER_1_EMAIL: "e2e-one@example.com",
       SMTP_SENDER_1_USERNAME: "e2e-one@example.com",
       SMTP_SENDER_1_PASSWORD: "not-a-real-password",

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f7efe4;font-family:Arial,Helvetica,sans-serif;color:#2b2540;">
+  <div style="max-width:640px;margin:0 auto;">
+    <h1 style="margin:0 0 6px;font-size:22px;color:#141b3a;">{{.Count}} new {{if eq .Count 1}}enquiry{{else}}enquiries{{end}}</h1>
+    <p style="margin:0 0 20px;color:#5f5873;">{{if .FirstTimeCount}}{{.FirstTimeCount}} claimed the first-time offer. {{end}}The same details are attached as {{.Filename}}.</p>
+    {{range .Items}}
+    <div style="margin:0 0 16px;padding:18px;background:#ffffff;border-radius:14px;border:1px solid #efe2cf;">
+      <p style="margin:0 0 8px;font-weight:bold;color:#141b3a;">{{.Number}}. {{.Package}} ({{$.CurrencySymbol}}{{.Price}}){{if .FirstTime}} <span style="color:#7a5c14;">· FIRST-TIME OFFER</span>{{end}}</p>
+      <p style="margin:0 0 10px;font-size:13px;color:#5f5873;">{{.ReceivedAt}} · {{.ReadingType}} · {{.Language}}</p>
+      {{range $i, $q := .Questions}}<p style="margin:0 0 8px;"><strong>Question {{inc $i}}:</strong> {{$q}}</p>{{end}}
+      <p style="margin:10px 0 0;font-size:14px;line-height:1.6;">
+        <strong>Email:</strong> <a href="mailto:{{.Email}}">{{.Email}}</a><br>
+        <strong>Phone:</strong> {{or .Phone "-"}}<br>
+        <strong>Name:</strong> {{or .Name "-"}} · <strong>Age:</strong> {{or .Age "-"}}<br>
+        <strong>Details:</strong> {{or .Details "-"}}
+      </p>
+      <p style="margin:10px 0 0;font-size:11px;color:#9a93a8;">Enquiry ID {{.ID}}</p>
+    </div>
+    {{end}}
+  </div>
+</body>
+</html>

@@ -14,8 +14,8 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/thesahibnanda-max/star-tarot/backend/contact/package/booking"
+	"github.com/thesahibnanda-max/star-tarot/backend/enquiry/package/repository/enquiry"
 	"github.com/thesahibnanda-max/star-tarot/backend/shared/clientip"
-	"github.com/thesahibnanda-max/star-tarot/backend/shared/mailer"
 	"github.com/thesahibnanda-max/star-tarot/backend/shared/ratelimit"
 	"github.com/thesahibnanda-max/star-tarot/backend/shared/utils"
 	"github.com/thesahibnanda-max/star-tarot/backend/shared/validation"
@@ -28,13 +28,13 @@ const (
 	GroupEmail    = "contact_email"
 	GroupGlobal   = "contact_global"
 
-	globalKey   = "all"
-	sendTimeout = 45 * time.Second
+	globalKey      = "all"
+	statusReceived = "received"
 )
 
 type Config struct {
-	OwnerEmail     string `json:"owner_email" yaml:"owner_email" validate:"required,email"`
-	BodyLimitBytes int64  `json:"body_limit_bytes" yaml:"body_limit_bytes" validate:"gte=1024,lte=1048576"`
+	BodyLimitBytes int64         `json:"body_limit_bytes" yaml:"body_limit_bytes" validate:"gte=1024,lte=1048576"`
+	SaveTimeout    time.Duration `json:"save_timeout" yaml:"save_timeout" validate:"gte=1000000000,lte=60000000000"`
 }
 
 type SuccessResponse struct {
@@ -51,12 +51,12 @@ type Handler struct {
 	config  Config
 	site    content.Content
 	limiter *ratelimit.Limiter
-	sender  mailer.Sender
+	saver   enquiry.Saver
 	logger  *slog.Logger
 	now     func() time.Time
 }
 
-func New(config Config, site content.Content, limiter *ratelimit.Limiter, sender mailer.Sender, logger *slog.Logger) (*Handler, error) {
+func New(config Config, site content.Content, limiter *ratelimit.Limiter, saver enquiry.Saver, logger *slog.Logger) (*Handler, error) {
 	if err := validation.Struct(config); err != nil {
 		return nil, fmt.Errorf("contact: %w", err)
 	}
@@ -67,7 +67,7 @@ func New(config Config, site content.Content, limiter *ratelimit.Limiter, sender
 		config:  config,
 		site:    site,
 		limiter: limiter,
-		sender:  sender,
+		saver:   saver,
 		logger:  logger,
 		now:     utils.TimeNow,
 	}, nil
@@ -106,7 +106,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	if booking.IsLikelyBot(request, h.site.Limits) {
 		h.logger.Info("contact: dropped likely bot submission", "ip", ip)
-		writeJSON(w, http.StatusOK, SuccessResponse{Status: "sent"})
+		writeJSON(w, http.StatusOK, SuccessResponse{Status: statusReceived})
 		return
 	}
 
@@ -131,32 +131,39 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	owner, confirmation, err := booking.BuildEmails(validBooking, h.site, booking.EmailMeta{
-		OwnerEmail: h.config.OwnerEmail,
-		ClientIP:   ip,
-		ReceivedAt: h.now(),
-	})
-	if err != nil {
-		h.logger.Error("contact: build emails", "error", err)
-		writeJSON(w, http.StatusServiceUnavailable, ErrorResponse{Error: "mail_unavailable"})
-		return
-	}
-
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), sendTimeout)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), h.config.SaveTimeout)
 	defer cancel()
 
-	sendErrs := h.sender.Send(ctx, owner, confirmation)
-	if sendErrs[0] != nil {
-		h.logger.Error("contact: owner email failed", "error", sendErrs[0], "ip", ip)
-		writeJSON(w, http.StatusServiceUnavailable, ErrorResponse{Error: "mail_unavailable"})
+	store, err := h.saver.Save(ctx, newEnquiry(validBooking, h.now(), ip))
+	if err != nil {
+		h.logger.Error("contact: enquiry not saved", "error", err, "ip", ip)
+		writeJSON(w, http.StatusServiceUnavailable, ErrorResponse{Error: "storage_unavailable"})
 		return
 	}
-	if sendErrs[1] != nil {
-		h.logger.Warn("contact: confirmation email failed", "error", sendErrs[1])
-	}
 
-	h.logger.Info("contact: booking sent", "package", validBooking.Package.ID, "first_time", validBooking.Package.FirstTimeOnly, "ip", ip)
-	writeJSON(w, http.StatusOK, SuccessResponse{Status: "sent"})
+	h.logger.Info("contact: enquiry saved", "store", store, "package", validBooking.Package.ID, "first_time", validBooking.Package.FirstTimeOnly, "ip", ip)
+	writeJSON(w, http.StatusOK, SuccessResponse{Status: statusReceived})
+}
+
+func newEnquiry(valid booking.Booking, receivedAt time.Time, ip string) enquiry.Enquiry {
+	request := valid.Request
+	return enquiry.Enquiry{
+		ID:             enquiry.NewID(),
+		ReceivedAt:     receivedAt.UTC().Truncate(time.Millisecond),
+		PackageID:      valid.Package.ID,
+		PackageLabel:   valid.Package.Label,
+		Price:          valid.Package.Price,
+		FirstTimeOffer: valid.Package.FirstTimeOnly,
+		ReadingType:    valid.ReadingType.Label,
+		Language:       valid.Language.Label,
+		Questions:      append([]string(nil), request.Questions...),
+		Name:           request.Name,
+		Age:            request.Age,
+		Email:          request.Email,
+		Phone:          request.Phone,
+		Details:        request.Details,
+		ClientIP:       ip,
+	}
 }
 
 func (h *Handler) writeRateLimited(w http.ResponseWriter, code string, retryAfter time.Duration) {
