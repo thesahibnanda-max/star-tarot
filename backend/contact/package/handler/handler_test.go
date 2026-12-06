@@ -405,7 +405,7 @@ func TestServeHTTP_FirstTimeOfferIsFlagged(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code)
 	saved := saver.Calls()[0]
 	assert.True(t, saved.FirstTimeOffer)
-	assert.Equal(t, 119, saved.Price)
+	assert.Equal(t, 99, saved.Price)
 	assert.Nil(t, saved.Age)
 }
 

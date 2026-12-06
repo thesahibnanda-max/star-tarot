@@ -24,12 +24,12 @@ const config = JSON.stringify({
       <form id="booking-form" novalidate data-config={config} data-booking-form>
         <fieldset>
           <legend class="text-lg font-semibold text-night">1. Choose your reading</legend>
-          <div class="mt-3 grid grid-cols-2 gap-3" role="radiogroup" aria-describedby="package_id-error">
+          <div class="mt-4 grid grid-cols-2 gap-x-3 gap-y-5" role="radiogroup" aria-describedby="package_id-error">
             {
               site.packages.map((pkg) => (
                 <label class="relative cursor-pointer rounded-2xl border border-ink/15 bg-cream/40 p-4 transition has-checked:border-gold has-checked:bg-night has-checked:text-cream has-checked:shadow-glow has-focus-visible:ring-4 has-focus-visible:ring-gold/30">
                   <input type="radio" name="package_id" value={pkg.id} class="sr-only" checked={pkg.id === defaultPackage?.id} data-questions={pkg.questions} />
-                  {pkg.badge && <span class="absolute -top-2.5 right-3 rounded-full bg-blush px-2 py-0.5 text-[0.65rem] font-bold tracking-wider text-night uppercase">{pkg.badge}</span>}
+                  {pkg.badge && <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-blush px-2 py-0.5 text-[0.6rem] font-bold tracking-wide whitespace-nowrap text-night uppercase sm:text-[0.65rem] sm:tracking-wider">{pkg.badge}</span>}
                   <span class="block font-display text-3xl font-semibold">{formatPrice(pkg.price)}</span>
                   <span class="mt-0.5 block text-sm font-semibold">{pkg.label}</span>
                   {pkg.first_time_only && <span class="mt-0.5 block text-xs opacity-75">New clients only</span>}

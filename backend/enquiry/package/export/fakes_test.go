@@ -154,7 +154,7 @@ func sample(minute int) enquiry.Enquiry {
 		ReceivedAt:   time.Date(2026, 12, 5, 4, minute, 0, 0, time.UTC),
 		PackageID:    "single",
 		PackageLabel: "1 question",
-		Price:        169,
+		Price:        149,
 		ReadingType:  "Love life",
 		Language:     "English",
 		Questions:    []string{"Will we get back together?"},

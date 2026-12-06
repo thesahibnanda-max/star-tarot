@@ -16,7 +16,7 @@ func TestBuildEmail_SummaryForTina(t *testing.T) {
 	records := []enquiry.Record{
 		{Store: "mongo", Enquiry: enquiry.Enquiry{
 			ID: "01JA", ReceivedAt: time.Date(2026, 12, 5, 4, 31, 0, 0, time.UTC),
-			PackageLabel: "First reading", Price: 119, FirstTimeOffer: true, ReadingType: "Love life", Language: "Hindi",
+			PackageLabel: "First reading", Price: 99, FirstTimeOffer: true, ReadingType: "Love life", Language: "Hindi",
 			Questions: []string{"Will he come back?"}, Email: "a@example.com",
 		}},
 		{Store: "redis", Enquiry: enquiry.Enquiry{
@@ -35,7 +35,7 @@ func TestBuildEmail_SummaryForTina(t *testing.T) {
 	assert.Equal(t, "Star Tarot · 2 new enquiries · 5 Dec 2026, 10:05 IST", message.Subject)
 
 	assert.Contains(t, message.Text, "2 new enquiries on Star Tarot (1 claimed the first-time offer).")
-	assert.Contains(t, message.Text, "1. First reading (₹119) · FIRST-TIME OFFER")
+	assert.Contains(t, message.Text, "1. First reading (₹99) · FIRST-TIME OFFER")
 	assert.Contains(t, message.Text, "Received: 5 Dec 2026, 10:01")
 	assert.Contains(t, message.Text, "Question 1: Will he come back?")
 	assert.Contains(t, message.Text, "2. 3 questions (₹349)")

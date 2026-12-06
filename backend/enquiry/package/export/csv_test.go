@@ -51,7 +51,7 @@ func TestBuildCSV_EveryFieldSurvives(t *testing.T) {
 			ID:             "01JFULL",
 			ReceivedAt:     time.Date(2026, 12, 5, 18, 45, 9, 0, time.UTC),
 			PackageLabel:   "5 questions",
-			Price:          499,
+			Price:          449,
 			FirstTimeOffer: false,
 			ReadingType:    "Career",
 			Language:       "Bengali",
@@ -67,7 +67,7 @@ func TestBuildCSV_EveryFieldSurvives(t *testing.T) {
 			ID:             "01JMIN",
 			ReceivedAt:     time.Date(2026, 12, 5, 4, 0, 0, 0, time.UTC),
 			PackageLabel:   "First reading",
-			Price:          119,
+			Price:          99,
 			FirstTimeOffer: true,
 			Questions:      []string{"-1 or +1?"},
 			Email:          "@weird@example.com",
@@ -80,12 +80,12 @@ func TestBuildCSV_EveryFieldSurvives(t *testing.T) {
 	require.Len(t, rows, 3)
 
 	assert.Equal(t, []string{
-		"01JFULL", "2026-12-06 00:15:09", "mongo", "5 questions", "499", "no", "Career", "Bengali",
+		"01JFULL", "2026-12-06 00:15:09", "mongo", "5 questions", "449", "no", "Career", "Bengali",
 		"আমি কি চাকরি পাব?", "Comma, and \"quotes\"", "Two\nlines", "Four", "Five",
 		"Riya", "27", "riya@example.com", "'+91 98765 43210", "'=HYPERLINK(\"http://evil\")", "203.0.113.9",
 	}, rows[1], "IST date rolls over past midnight, formulas are neutralised")
 	assert.Equal(t, []string{
-		"01JMIN", "2026-12-05 09:30:00", "redis", "First reading", "119", "yes", "", "",
+		"01JMIN", "2026-12-05 09:30:00", "redis", "First reading", "99", "yes", "", "",
 		"'-1 or +1?", "", "", "", "",
 		"", "", "'@weird@example.com", "", "", "",
 	}, rows[2], "optional fields stay empty")

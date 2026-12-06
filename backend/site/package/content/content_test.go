@@ -21,7 +21,7 @@ func TestLoad_RealEmbeddedContentIsValid(t *testing.T) {
 	assert.Equal(t, "Star Tarot", got.BrandName)
 	assert.Len(t, got.USPs, 6)
 	assert.Equal(t, []string{"first_time", "single", "triple", "five"}, packageIDs(got))
-	assert.Equal(t, []int{119, 169, 349, 499}, packagePrices(got))
+	assert.Equal(t, []int{99, 149, 349, 449}, packagePrices(got))
 	assert.Equal(t, []int{1, 1, 3, 5}, packageQuestions(got))
 
 	first, ok := got.Package("first_time")
@@ -108,7 +108,7 @@ func TestParse_ValidationRules(t *testing.T) {
 		{"package id snake case", swap("id: first_time", "id: First-Time"), "packages[0].id", "invalid"},
 		{"duplicate package id", swap("id: single", "id: first_time"), "packages", "duplicate"},
 		{"too many questions", swap("questions: 5", "questions: 6"), "packages[3].questions", "out_of_range"},
-		{"zero price", swap("price: 169", "price: 0"), "packages[1].price", "out_of_range"},
+		{"zero price", swap("price: 149", "price: 0"), "packages[1].price", "out_of_range"},
 		{"unknown usp icon", swap("icon: voice", "icon: rocket"), "usps[0].icon", "invalid"},
 		{"duplicate language", swap("id: punjabi", "id: hindi"), "languages", "duplicate"},
 		{"http social link", setFieldFn("instagram", "http://instagram.com/x"), "contact.instagram", "invalid_url"},

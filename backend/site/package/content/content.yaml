@@ -2,13 +2,13 @@ brand_name: Star Tarot
 reader_name: Tina
 tagline: Voice-note tarot readings that feel truly personal
 promise: Ask what is on your heart and receive a real voice-note reading in your language. No AI-written text. No prying questions.
-hero_badge: First question ₹119
+hero_badge: First question ₹99
 reply_time_promise: within 24 hours
 currency_symbol: ₹
 
 seo:
   title: Star Tarot · Personal voice-note tarot readings in English, Hindi & more
-  description: Accurate tarot readings sent as personal voice notes in English, Hindi, Bengali, Punjabi or Telugu. Rider-Waite, zodiac, Hindu god and oracle cards. First question ₹119.
+  description: Accurate tarot readings sent as personal voice notes in English, Hindi, Bengali, Punjabi or Telugu. Rider-Waite, zodiac, Hindu god and oracle cards. First question ₹99.
   site_url: ""
   og_image: ""
 
@@ -44,14 +44,14 @@ packages:
   - id: first_time
     label: First reading
     questions: 1
-    price: 119
+    price: 99
     first_time_only: true
-    badge: New here
+    badge: First-Time Special
     highlight: true
   - id: single
     label: 1 question
     questions: 1
-    price: 169
+    price: 149
     first_time_only: false
     badge: ""
     highlight: false
@@ -60,14 +60,14 @@ packages:
     questions: 3
     price: 349
     first_time_only: false
-    badge: ""
+    badge: Most Popular
     highlight: false
   - id: five
     label: 5 questions
     questions: 5
-    price: 499
+    price: 449
     first_time_only: false
-    badge: Best value
+    badge: ""
     highlight: false
 
 reading_types:
